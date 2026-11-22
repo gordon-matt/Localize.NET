@@ -2,29 +2,21 @@ using Microsoft.Data.Sqlite;
 
 namespace Localize.Data.Sqlite;
 
-/// <summary>
-/// Represents the localize database context factory.
-/// </summary>
+/// <summary>Creates SQLite contexts, turns foreign keys on, and creates the folder that holds the database file.</summary>
 public class LocalizeDbContextFactory(string connectionString) : ILocalizeDbContextFactory
 {
     private DbContextOptions<LocalizeDbContext> Options => field ??= BuildOptions(connectionString);
 
-    /// <summary>
-    /// Gets the provider name.
-    /// </summary>
+    /// <summary>The provider name, <see cref="Constants.DatabaseProviders.Sqlite"/>.</summary>
     public string ProviderName => Constants.DatabaseProviders.Sqlite;
 
-    /// <summary>
-    /// Gets the context.
-    /// </summary>
-    /// <returns>The context.</returns>
+    /// <summary>A context for the connection string this factory was created with.</summary>
+    /// <returns>A new context. The caller disposes it. A file database's folder is created when it is missing.</returns>
     public DbContext GetContext() => new LocalizeDbContext(Options);
 
-    /// <summary>
-    /// Gets the context.
-    /// </summary>
-    /// <param name="connectionString">The connection string.</param>
-    /// <returns>The context.</returns>
+    /// <summary>A context for another connection string. This factory's own string is left unchanged.</summary>
+    /// <param name="connectionString">The SQLite connection string. A file path's folder is created when it is missing. <c>:memory:</c> is left alone.</param>
+    /// <returns>A new context. The caller disposes it.</returns>
     public DbContext GetContext(string connectionString) => new LocalizeDbContext(BuildOptions(connectionString));
 
     internal static DbContextOptions<LocalizeDbContext> BuildOptions(string connectionString)

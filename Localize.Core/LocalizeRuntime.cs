@@ -9,16 +9,14 @@ namespace Localize;
 /// </summary>
 public static class LocalizeRuntime
 {
-    /// <summary>
-    /// Gets or sets the services.
-    /// </summary>
+    /// <summary>The host's service provider, set when the host starts. <see langword="null"/> until then.</summary>
     public static IServiceProvider? Services { get; set; }
 
     /// <summary>
-    /// Gets the string.
+    /// Resolves a catalog key. An empty key, a host that has not started, or a failed lookup returns the key itself.
     /// </summary>
-    /// <param name="key">The key.</param>
-    /// <returns>The string.</returns>
+    /// <param name="key">The catalog key.</param>
+    /// <returns>The current culture's text, or <paramref name="key"/> when it cannot be resolved.</returns>
     public static string GetString(string key)
     {
         if (string.IsNullOrEmpty(key))

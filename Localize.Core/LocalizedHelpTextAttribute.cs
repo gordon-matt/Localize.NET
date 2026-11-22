@@ -4,13 +4,9 @@ namespace Localize;
 [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
 public sealed class LocalizedHelpTextAttribute(string key) : Attribute
 {
-    /// <summary>
-    /// Gets the key.
-    /// </summary>
+    /// <summary>The catalog key passed to the attribute.</summary>
     public string Key { get; } = key;
 
-    /// <summary>
-    /// Gets the help text.
-    /// </summary>
+    /// <summary>The current culture's text, or <see cref="Key"/> when the host has not started.</summary>
     public string HelpText => LocalizeRuntime.GetString(Key);
 }

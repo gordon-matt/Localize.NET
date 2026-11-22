@@ -5,11 +5,9 @@ namespace Localize.Data.Sqlite;
 /// <summary>Used by <c>dotnet ef</c> so migrations can be generated without a host application.</summary>
 public class LocalizeDbContextDesignTimeFactory : IDesignTimeDbContextFactory<LocalizeDbContext>
 {
-    /// <summary>
-    /// Creates the database context.
-    /// </summary>
-    /// <param name="args">The args.</param>
-    /// <returns>The database context.</returns>
+    /// <summary>Creates a context for generating migrations.</summary>
+    /// <param name="args">Ignored. Design-time uses a fixed local file.</param>
+    /// <returns>A context for <c>Data Source=localize_design.db</c>.</returns>
     public LocalizeDbContext CreateDbContext(string[] args) =>
         new(LocalizeDbContextFactory.BuildOptions("Data Source=localize_design.db"));
 }

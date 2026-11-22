@@ -6,9 +6,7 @@ namespace Localize;
 /// </summary>
 public interface ILocalizationScope
 {
-    /// <summary>
-    /// Gets the scope identifier.
-    /// </summary>
-    /// <returns>The scope identifier.</returns>
+    /// <summary>The tenant key for the current request, or <see langword="null"/> for the single-tenant scope.</summary>
+    /// <returns>The scope id. Blank and <see langword="null"/> are stored as an empty string.</returns>
     string? GetScopeId();
 }

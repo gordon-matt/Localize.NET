@@ -18,31 +18,29 @@ public sealed class JsonLocalizationSource(
 
     private Dictionary<string, Dictionary<string, string>>? cached;
 
-    /// <summary>
-    /// Gets the name.
-    /// </summary>
+    /// <summary>The source name. The value is <c>Json</c>.</summary>
     public string Name => "Json";
 
     /// <summary>
-    /// Gets the priority.
+    /// <see cref="SourcePriority.Json"/>, or <see cref="SourcePriority.JsonOverride"/> when
+    /// <see cref="LocalizeOptions.JsonOverridesDatabase"/> is set.
     /// </summary>
     public int Priority => options.Value.JsonOverridesDatabase ? SourcePriority.JsonOverride : SourcePriority.Json;
 
     /// <summary>
-    /// Gets the all.
+    /// Files for this culture. The scope is ignored. A culture written inside a file is ignored; the path decides.
+    /// Files are applied in name order, so a later file replaces the same key. A missing folder returns nothing.
     /// </summary>
-    /// <param name="scopeId">The scope identifier.</param>
-    /// <param name="cultureCode">The culture code.</param>
-    /// <returns>The all.</returns>
+    /// <param name="scopeId">Ignored. JSON files are not split by tenant.</param>
+    /// <param name="cultureCode">Already normalized. Empty is the invariant culture.</param>
+    /// <returns>The merged file text for that culture.</returns>
     public IReadOnlyDictionary<string, string> GetAll(string scopeId, string cultureCode)
     {
         var all = Load();
         return all.TryGetValue(cultureCode, out var entries) ? entries : Empty;
     }
 
-    /// <summary>
-    /// Clears the value.
-    /// </summary>
+    /// <summary>Drops the files held in memory. The next read loads the folder again.</summary>
     public void Clear()
     {
         lock (gate)
@@ -52,9 +50,9 @@ public sealed class JsonLocalizationSource(
     }
 
     /// <summary>
-    /// Resolves the directory.
+    /// The JSON folder. A relative path is combined with the content root, or with the application base when there is no host.
     /// </summary>
-    /// <returns>The directory.</returns>
+    /// <returns>The full path, or <see langword="null"/> when <see cref="LocalizeOptions.JsonDirectory"/> is blank.</returns>
     public string? ResolveDirectory()
     {
         string? configured = options.Value.JsonDirectory;

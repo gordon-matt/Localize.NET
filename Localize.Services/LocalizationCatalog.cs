@@ -2,9 +2,11 @@ using Microsoft.Extensions.Caching.Memory;
 
 namespace Localize;
 
-/// <summary>
-/// Represents the localization catalog.
-/// </summary>
+/// <summary>Merges the registered sources and caches one dictionary per scope and culture.</summary>
+/// <remarks>
+/// Each dictionary is kept for <see cref="LocalizeOptions.CacheMinutes"/>, and at least one minute.
+/// <see cref="ILocalizationCache.Invalidate"/> changes the cache key, so the next read rebuilds.
+/// </remarks>
 public sealed class LocalizationCatalog(
     IMemoryCache memory,
     ILocalizationCache cache,
@@ -13,12 +15,7 @@ public sealed class LocalizationCatalog(
 {
     private static readonly IReadOnlyDictionary<string, string> Empty = new Dictionary<string, string>();
 
-    /// <summary>
-    /// Gets the culture.
-    /// </summary>
-    /// <param name="scopeId">The scope identifier.</param>
-    /// <param name="cultureCode">The culture code.</param>
-    /// <returns>The culture.</returns>
+    /// <inheritdoc/>
     public IReadOnlyDictionary<string, string> GetCulture(string? scopeId, string? cultureCode)
     {
         string scope = CultureCodes.NormalizeScope(scopeId);
@@ -44,13 +41,7 @@ public sealed class LocalizationCatalog(
         }) ?? Empty;
     }
 
-    /// <summary>
-    /// Gets the string.
-    /// </summary>
-    /// <param name="scopeId">The scope identifier.</param>
-    /// <param name="cultureCode">The culture code.</param>
-    /// <param name="key">The key.</param>
-    /// <returns>The string.</returns>
+    /// <inheritdoc/>
     public string? GetString(string? scopeId, string? cultureCode, string key)
     {
         if (string.IsNullOrEmpty(key))
@@ -62,13 +53,7 @@ public sealed class LocalizationCatalog(
         return all.TryGetValue(key, out string? value) ? value : null;
     }
 
-    /// <summary>
-    /// Gets the all.
-    /// </summary>
-    /// <param name="scopeId">The scope identifier.</param>
-    /// <param name="cultureCode">The culture code.</param>
-    /// <param name="includeParents">The include parents.</param>
-    /// <returns>The all.</returns>
+    /// <inheritdoc/>
     public IReadOnlyDictionary<string, string> GetAll(string? scopeId, string? cultureCode, bool includeParents)
     {
         string scope = CultureCodes.NormalizeScope(scopeId);

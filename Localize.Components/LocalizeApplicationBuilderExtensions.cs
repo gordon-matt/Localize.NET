@@ -2,9 +2,7 @@ using Microsoft.AspNetCore.Localization;
 
 namespace Localize.Components;
 
-/// <summary>
-/// Provides extension methods for localize application builders.
-/// </summary>
+/// <summary>Selects the request culture from the Localize cookie.</summary>
 public static class LocalizeApplicationBuilderExtensions
 {
     /// <summary>
@@ -12,6 +10,12 @@ public static class LocalizeApplicationBuilderExtensions
     /// header, then from <see cref="LocalizeOptions.DefaultCulture"/>. Call this instead of
     /// <c>UseRequestLocalization</c>.
     /// </summary>
+    /// <param name="app">The application pipeline.</param>
+    /// <returns>The same application builder.</returns>
+    /// <remarks>
+    /// The default providers are cleared first. An unknown <see cref="LocalizeOptions.DefaultCulture"/> falls back to <c>en-US</c>.
+    /// Every named culture is accepted, so a cookie for a disabled language still selects that culture.
+    /// </remarks>
     public static IApplicationBuilder UseLocalize(this IApplicationBuilder app)
     {
         var localize = app.ApplicationServices.GetRequiredService<IOptions<LocalizeOptions>>().Value;

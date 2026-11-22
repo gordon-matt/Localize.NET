@@ -3,9 +3,7 @@ namespace Localize;
 /// <summary>Culture codes as Localize stores them. The invariant culture is an empty string, never null.</summary>
 public static class CultureCodes
 {
-    /// <summary>
-    /// The invariant constant.
-    /// </summary>
+    /// <summary>The stored form of the invariant culture. The value is an empty string.</summary>
     public const string Invariant = "";
 
     /// <summary>Scope used when the host has a single tenant.</summary>
@@ -36,10 +34,11 @@ public static class CultureCodes
     private static CultureChoice ToChoice(CultureInfo culture) => new(culture.Name, culture.DisplayName);
 
     /// <summary>
-    /// Normalizes the value.
+    /// Trims a culture code. Blank and <c>invariant</c>, in any case, become <see cref="Invariant"/>.
+    /// A code .NET knows is replaced with that culture's canonical name. Any other text is returned trimmed.
     /// </summary>
-    /// <param name="cultureCode">The culture code.</param>
-    /// <returns>The string.</returns>
+    /// <param name="cultureCode">The culture code, or <see langword="null"/>.</param>
+    /// <returns>The stored culture code. Never <see langword="null"/>.</returns>
     public static string Normalize(string? cultureCode)
     {
         if (string.IsNullOrWhiteSpace(cultureCode))
@@ -63,26 +62,20 @@ public static class CultureCodes
         }
     }
 
-    /// <summary>
-    /// Normalizes the scope.
-    /// </summary>
-    /// <param name="scopeId">The scope identifier.</param>
-    /// <returns>The scope.</returns>
+    /// <summary>Trims a tenant key. Blank becomes <see cref="GlobalScope"/>.</summary>
+    /// <param name="scopeId">The scope id, or <see langword="null"/> for a single-tenant site.</param>
+    /// <returns>The stored scope id. Never <see langword="null"/>.</returns>
     public static string NormalizeScope(string? scopeId) =>
         string.IsNullOrWhiteSpace(scopeId) ? GlobalScope : scopeId.Trim();
 
-    /// <summary>
-    /// Determines whether this instance is invariant.
-    /// </summary>
-    /// <param name="cultureCode">The culture code.</param>
-    /// <returns>true when the condition is met; otherwise, false.</returns>
+    /// <summary>Whether the code is blank or the word invariant, after <see cref="Normalize"/>.</summary>
+    /// <param name="cultureCode">The culture code, or <see langword="null"/>.</param>
+    /// <returns><see langword="true"/> when the stored form is <see cref="Invariant"/>.</returns>
     public static bool IsInvariant(string? cultureCode) => Normalize(cultureCode).Length == 0;
 
-    /// <summary>
-    /// Determines whether this instance is known.
-    /// </summary>
-    /// <param name="cultureCode">The culture code.</param>
-    /// <returns>true when the condition is met; otherwise, false.</returns>
+    /// <summary>Whether .NET accepts the code as a culture. Blank and the word invariant are not.</summary>
+    /// <param name="cultureCode">The culture code, or <see langword="null"/>.</param>
+    /// <returns><see langword="true"/> when <paramref name="cultureCode"/> can be resolved.</returns>
     public static bool IsKnown(string? cultureCode)
     {
         if (string.IsNullOrWhiteSpace(cultureCode))
@@ -101,11 +94,9 @@ public static class CultureCodes
         }
     }
 
-    /// <summary>
-    /// Gets the display name.
-    /// </summary>
-    /// <param name="cultureCode">The culture code.</param>
-    /// <returns>The display name.</returns>
+    /// <summary>The name shown for a culture. An unknown code is returned unchanged.</summary>
+    /// <param name="cultureCode">The culture code. An empty string is the invariant culture.</param>
+    /// <returns>The culture's display name, or <paramref name="cultureCode"/> when .NET does not know it.</returns>
     public static string DisplayName(string cultureCode)
     {
         try
@@ -119,7 +110,7 @@ public static class CultureCodes
     }
 
     /// <summary>
-    /// The top-level neutral cultures (a language with no region), by display name.
+    /// Returns the top-level neutral cultures (a language with no region), by display name.
     /// Intermediate ones such as zh-Hans are left out; their regions are listed under the language they belong to.
     /// </summary>
     public static IReadOnlyList<CultureChoice> NeutralCultures() => neutralCultures.Value;
@@ -163,11 +154,9 @@ public static class CultureCodes
         }
     }
 
-    /// <summary>
-    /// Determines whether this instance is right to left.
-    /// </summary>
+    /// <summary>Whether the culture is written right to left. An unknown code is not.</summary>
     /// <param name="cultureCode">The culture code.</param>
-    /// <returns>true when the condition is met; otherwise, false.</returns>
+    /// <returns><see langword="true"/> when the culture's text flows right to left.</returns>
     public static bool IsRightToLeft(string cultureCode)
     {
         try
@@ -181,9 +170,13 @@ public static class CultureCodes
     }
 
     /// <summary>
-    /// Requested culture, then each parent when <paramref name="includeParents"/> is true, then invariant.
+    /// Returns the requested culture, then each parent when <paramref name="includeParents"/> is <see langword="true"/>, then invariant.
     /// The list is specific-first. Invariant is always last so a missing translation can fall back.
+    /// A code .NET does not know is kept as given and then falls back to invariant, with no parents.
     /// </summary>
+    /// <param name="cultureCode">The culture to start from. Blank starts at invariant only.</param>
+    /// <param name="includeParents"><see langword="false"/> skips the parents and still ends with invariant.</param>
+    /// <returns>Stored culture codes, most specific first.</returns>
     public static IReadOnlyList<string> FallbackChain(string? cultureCode, bool includeParents)
     {
         var chain = new List<string>();

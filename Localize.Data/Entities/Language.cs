@@ -1,50 +1,32 @@
 namespace Localize.Data.Entities;
 
-/// <summary>
-/// Represents the language.
-/// </summary>
+/// <summary>A language offered in one scope. The culture is unique within that scope.</summary>
 public class Language : BaseEntity<int>
 {
-    /// <summary>
-    /// Gets or sets the scope identifier.
-    /// </summary>
+    /// <summary>The tenant key. Empty is the single-tenant scope.</summary>
     public string ScopeId { get; set; } = "";
 
-    /// <summary>
-    /// Gets or sets the name.
-    /// </summary>
+    /// <summary>The name shown in the admin and the culture switch.</summary>
     public string Name { get; set; } = "";
 
-    /// <summary>
-    /// Gets or sets the culture code.
-    /// </summary>
+    /// <summary>The culture code. It is not changed when the row is updated.</summary>
     public string CultureCode { get; set; } = "";
 
-    /// <summary>
-    /// Gets or sets a value indicating whether this instance is right to left.
-    /// </summary>
+    /// <summary><see langword="true"/> when the culture is written right to left.</summary>
     public bool IsRightToLeft { get; set; }
 
-    /// <summary>
-    /// Gets or sets a value indicating whether this instance is enabled.
-    /// </summary>
+    /// <summary><see langword="false"/> hides the language from the culture switch. Stored strings are still resolved.</summary>
     public bool IsEnabled { get; set; }
 
-    /// <summary>
-    /// Gets or sets the sort order.
-    /// </summary>
+    /// <summary>The position in the language list. Lower comes first.</summary>
     public int SortOrder { get; set; }
 }
 
-/// <summary>
-/// Represents the language map.
-/// </summary>
+/// <summary>Maps a language to <see cref="Constants.Tables.Languages"/> with a unique scope and culture.</summary>
 public class LanguageMap : IEntityTypeConfiguration<Language>
 {
-    /// <summary>
-    /// Configures the value.
-    /// </summary>
-    /// <param name="builder">The builder.</param>
+    /// <summary>Maps the scope and culture as a unique pair and limits each column to <see cref="Constants.MaxLengths"/>.</summary>
+    /// <param name="builder">The entity builder.</param>
     public void Configure(EntityTypeBuilder<Language> builder)
     {
         builder.ToTable(Constants.Tables.Languages, Constants.Schema);

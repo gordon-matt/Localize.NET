@@ -9,8 +9,6 @@ public interface ILanguagePack
     /// <summary>Null or empty for the invariant culture.</summary>
     string? CultureCode { get; }
 
-    /// <summary>
-    /// Gets the localized strings.
-    /// </summary>
+    /// <summary>Catalog keys and their text. A <see langword="null"/> dictionary is skipped. A <see langword="null"/> value is skipped.</summary>
     IDictionary<string, string> LocalizedStrings { get; }
 }

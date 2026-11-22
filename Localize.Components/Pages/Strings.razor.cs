@@ -1,45 +1,31 @@
 namespace Localize.Components.Pages;
 
-/// <summary>
-/// Represents the strings.
-/// </summary>
+/// <summary>The string editor at <see cref="LocalizeRoutes.Strings"/>. A blank culture edits the default text.</summary>
 public partial class Strings
 {
     private static readonly int[] PageSizes = [25, 50, 100];
 
-    /// <summary>
-    /// Gets or sets the culture code.
-    /// </summary>
+    /// <summary>The culture from the route. <see langword="null"/>, blank, or invariant edits the default text.</summary>
     [Parameter]
     public string? CultureCode { get; set; }
 
-    /// <summary>
-    /// Gets or sets the string service.
-    /// </summary>
+    /// <summary>Loads, saves, and deletes stored strings for the current scope.</summary>
     [Inject]
     public ILocalizableStringService StringService { get; set; } = default!;
 
-    /// <summary>
-    /// Gets or sets the options.
-    /// </summary>
+    /// <summary>The options that decide who may open this page.</summary>
     [Inject]
     public IOptions<LocalizeOptions> Options { get; set; } = default!;
 
-    /// <summary>
-    /// Gets or sets the services.
-    /// </summary>
+    /// <summary>The circuit services used to check that access.</summary>
     [Inject]
     public IServiceProvider Services { get; set; } = default!;
 
-    /// <summary>
-    /// Gets or sets the toasts.
-    /// </summary>
+    /// <summary>Shows the result of a save or a delete.</summary>
     [Inject]
     public ToastService Toasts { get; set; } = default!;
 
-    /// <summary>
-    /// Gets or sets the dialogs.
-    /// </summary>
+    /// <summary>Confirms a delete before it runs.</summary>
     [Inject]
     public DialogService Dialogs { get; set; } = default!;
 

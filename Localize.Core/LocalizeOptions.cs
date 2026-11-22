@@ -3,9 +3,7 @@ namespace Localize;
 /// <summary>Bound from the <c>Localize</c> configuration section. Every value has a default.</summary>
 public sealed class LocalizeOptions
 {
-    /// <summary>
-    /// The section name constant.
-    /// </summary>
+    /// <summary>The configuration section name. The value is <c>Localize</c>.</summary>
     public const string SectionName = "Localize";
 
     /// <summary>Culture used when the visitor has not chosen one. Seeded as an enabled language.</summary>
@@ -30,7 +28,8 @@ public sealed class LocalizeOptions
     public string? JsonDirectory { get; set; }
 
     /// <summary>
-    /// Gets or sets a value indicating whether this instance is watch JSON files.
+    /// When <see langword="true"/>, a change to a JSON file drops the cached files. The default is <see langword="true"/>.
+    /// Watching starts only when the folder already exists as the host starts.
     /// </summary>
     public bool WatchJsonFiles { get; set; } = true;
 
@@ -38,7 +37,8 @@ public sealed class LocalizeOptions
     public bool JsonOverridesDatabase { get; set; }
 
     /// <summary>
-    /// Gets or sets the cache minutes.
+    /// How long a merged culture stays in memory, in minutes. The default is 30. A value below 1 is treated as 1.
+    /// Saving a string, or a watched JSON change, makes the next read rebuild before this expires.
     /// </summary>
     public int CacheMinutes { get; set; } = 30;
 

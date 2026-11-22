@@ -3,9 +3,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Localize.Data.Sqlite;
 
-/// <summary>
-/// Provides extension methods for service collections.
-/// </summary>
+/// <summary>Registers the SQLite store for languages, strings, and entity fields.</summary>
 public static class ServiceCollectionExtensions
 {
     extension(IServiceCollection services)
@@ -16,8 +14,9 @@ public static class ServiceCollectionExtensions
         /// </summary>
         /// <param name="connectionString">
         /// A SQLite connection string. When omitted, data goes to <c>Localize.db</c> under the
-        /// user's local application data folder.
+        /// user's local application data folder, in a directory named for the entry assembly, or Localize when there is none.
         /// </param>
+        /// <returns>The same service collection. An existing Localize context factory is replaced.</returns>
         public IServiceCollection AddLocalizeSqlite(string? connectionString = null)
         {
             string resolved = string.IsNullOrWhiteSpace(connectionString)

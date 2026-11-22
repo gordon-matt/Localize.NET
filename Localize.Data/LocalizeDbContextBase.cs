@@ -1,23 +1,15 @@
 namespace Localize.Data;
 
-/// <summary>
-/// Represents the localize database context base.
-/// </summary>
+/// <summary>The languages, UI strings, and translated entity fields.</summary>
 public abstract class LocalizeDbContextBase(DbContextOptions options) : DbContext(options)
 {
-    /// <summary>
-    /// Gets the languages.
-    /// </summary>
+    /// <summary>Languages, one row per scope and culture.</summary>
     public DbSet<Language> Languages => Set<Language>();
 
-    /// <summary>
-    /// Gets the localizable strings.
-    /// </summary>
+    /// <summary>UI string overrides. An empty culture code is the invariant text.</summary>
     public DbSet<LocalizableString> LocalizableStrings => Set<LocalizableString>();
 
-    /// <summary>
-    /// Gets the localizable properties.
-    /// </summary>
+    /// <summary>Translated entity fields. The invariant text stays on the entity.</summary>
     public DbSet<LocalizableProperty> LocalizableProperties => Set<LocalizableProperty>();
 
     /// <summary>

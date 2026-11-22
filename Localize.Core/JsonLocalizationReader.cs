@@ -8,13 +8,17 @@ namespace Localize;
 public static class JsonLocalizationReader
 {
     /// <summary>
-    /// Attempts to read.
+    /// Reads a flat dictionary, nested objects, or a language-pack document.
+    /// A pack is an object that contains <c>localizedStrings</c> or <c>strings</c>.
     /// </summary>
-    /// <param name="json">The JSON.</param>
-    /// <param name="cultureCode">When this method returns, contains the culture code.</param>
-    /// <param name="strings">When this method returns, contains the strings.</param>
-    /// <param name="error">When this method returns, contains the error.</param>
-    /// <returns>true when the condition is met; otherwise, false.</returns>
+    /// <param name="json">The file text.</param>
+    /// <param name="cultureCode">
+    /// The culture named by a pack, or <see langword="null"/> when the file is a plain dictionary.
+    /// Unchanged when the file cannot be read.
+    /// </param>
+    /// <param name="strings">The flattened keys. Empty when the file cannot be read. A null JSON value is left out.</param>
+    /// <param name="error">Why the file was rejected, or <see langword="null"/> on success.</param>
+    /// <returns><see langword="false"/> for an empty file, a root that is not an object, or JSON that does not parse.</returns>
     public static bool TryRead(
         string json,
         out string? cultureCode,
@@ -90,11 +94,12 @@ public static class JsonLocalizationReader
     }
 
     /// <summary>
-    /// Gets the flatten.
+    /// Flattens an object into catalog keys. Nested objects join names with a dot.
+    /// A string is stored as text. A null is skipped. Any other value is stored as its JSON text.
     /// </summary>
-    /// <param name="element">The element.</param>
-    /// <param name="prefix">The prefix.</param>
-    /// <returns>The flatten.</returns>
+    /// <param name="element">The object to flatten. Anything else returns an empty dictionary.</param>
+    /// <param name="prefix">The key so far, or <see langword="null"/> at the root.</param>
+    /// <returns>Keys compared case-sensitively.</returns>
     public static Dictionary<string, string> Flatten(JsonElement element, string? prefix)
     {
         var result = new Dictionary<string, string>(StringComparer.Ordinal);

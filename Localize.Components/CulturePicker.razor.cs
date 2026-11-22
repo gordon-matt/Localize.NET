@@ -10,15 +10,11 @@ public partial class CulturePicker
     private IReadOnlyList<CultureChoice> regions = [];
     private bool isUnlisted;
 
-    /// <summary>
-    /// Gets or sets the value.
-    /// </summary>
+    /// <summary>The selected culture code. <see langword="null"/> or empty means nothing is chosen. An unknown stored code is kept.</summary>
     [Parameter]
     public string? Value { get; set; }
 
-    /// <summary>
-    /// Gets or sets the value changed.
-    /// </summary>
+    /// <summary>Raised with the new culture code, or an empty string when the choice is cleared.</summary>
     [Parameter]
     public EventCallback<string> ValueChanged { get; set; }
 
@@ -26,9 +22,7 @@ public partial class CulturePicker
     [Parameter]
     public string? Id { get; set; }
 
-    /// <summary>
-    /// Gets or sets a value indicating whether this instance is disabled.
-    /// </summary>
+    /// <summary><see langword="true"/> disables the language and region dropdowns.</summary>
     [Parameter]
     public bool Disabled { get; set; }
 

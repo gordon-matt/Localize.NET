@@ -1,35 +1,23 @@
 namespace Localize;
 
-/// <summary>
-/// Defines the contract for the localization cache.
-/// </summary>
+/// <summary>A generation the catalog includes in its cache key.</summary>
 public interface ILocalizationCache
 {
-    /// <summary>
-    /// Gets the version.
-    /// </summary>
+    /// <summary>The generation. It starts at 1 and increases each time <see cref="Invalidate"/> runs.</summary>
     int Version { get; }
 
-    /// <summary>
-    /// Invalidates the value.
-    /// </summary>
+    /// <summary>Bumps <see cref="Version"/> so the next catalog read rebuilds.</summary>
     void Invalidate();
 }
 
-/// <summary>
-/// Represents the localization cache.
-/// </summary>
+/// <summary>The process-wide generation used by the catalog.</summary>
 public sealed class LocalizationCache : ILocalizationCache
 {
     private int version = 1;
 
-    /// <summary>
-    /// Gets the version.
-    /// </summary>
+    /// <inheritdoc/>
     public int Version => Volatile.Read(ref version);
 
-    /// <summary>
-    /// Invalidates the value.
-    /// </summary>
+    /// <inheritdoc/>
     public void Invalidate() => Interlocked.Increment(ref version);
 }

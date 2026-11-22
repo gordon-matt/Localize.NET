@@ -13,9 +13,7 @@ using Microsoft.Extensions.Localization;
 
 namespace Localize;
 
-/// <summary>
-/// Provides extension methods for service collections.
-/// </summary>
+/// <summary>Registers the string catalog, the localizer, and the storage services once a database factory exists.</summary>
 public static class ServiceCollectionExtensions
 {
     extension(IServiceCollection services)
@@ -25,6 +23,15 @@ public static class ServiceCollectionExtensions
         /// Add a database as well, for example <c>AddLocalizeSqlite()</c>. Either call can come first.
         /// Register <see cref="ILocalizationScope"/> before this, or call <see cref="AddLocalize{TScope}"/>.
         /// </summary>
+        /// <param name="configure">
+        /// Adjusts the options after the <c>Localize</c> configuration section is bound, when configuration is registered.
+        /// <see langword="null"/> keeps the bound values and the defaults.
+        /// </param>
+        /// <returns>The same service collection. A scope or catalog the host already registered is left in place. The string localizer is replaced.</returns>
+        /// <remarks>
+        /// A database factory that is already registered gets the language and string services now.
+        /// One registered later is attached by that provider. Calling this twice does not register the catalog again.
+        /// </remarks>
         public IServiceCollection AddLocalize(Action<LocalizeOptions>? configure = null)
         {
             var builder = services.AddOptions<LocalizeOptions>();
@@ -54,6 +61,9 @@ public static class ServiceCollectionExtensions
         }
 
         /// <summary>Same as <see cref="AddLocalize"/>, using <typeparamref name="TScope"/> as the current tenant.</summary>
+        /// <typeparam name="TScope">The scope created for each request.</typeparam>
+        /// <param name="configure">Adjusts the options after configuration is bound. <see langword="null"/> keeps the defaults.</param>
+        /// <returns>The same service collection.</returns>
         public IServiceCollection AddLocalize<TScope>(Action<LocalizeOptions>? configure = null)
             where TScope : class, ILocalizationScope
         {
@@ -62,6 +72,9 @@ public static class ServiceCollectionExtensions
         }
 
         /// <summary>Reads strings from a RESX <see cref="ResourceManager"/>. Database rows still override them.</summary>
+        /// <param name="manager">The generated resource manager. Parent cultures are not walked here.</param>
+        /// <returns>The same service collection.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="manager"/> is <see langword="null"/>.</exception>
         public IServiceCollection AddLocalizeResx(ResourceManager manager)
         {
             ArgumentNullException.ThrowIfNull(manager);
@@ -73,6 +86,9 @@ public static class ServiceCollectionExtensions
         /// Reads strings from a generated RESX class, the kind with a public static
         /// <c>ResourceManager</c> property.
         /// </summary>
+        /// <typeparam name="TResource">The generated resource class.</typeparam>
+        /// <returns>The same service collection.</returns>
+        /// <exception cref="InvalidOperationException"><typeparamref name="TResource"/> has no public static resource manager.</exception>
         public IServiceCollection AddLocalizeResx<TResource>()
             where TResource : class
         {

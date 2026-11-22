@@ -10,7 +10,8 @@ namespace Localize.Data;
 public static class LocalizeProviderRegistry
 {
     /// <summary>
-    /// Gets or sets the attach.
+    /// The callback <c>AddLocalize</c> installs. A provider calls it after registering the context factory.
+    /// <see langword="null"/> until <c>AddLocalize</c> has run, which is why either registration order works.
     /// </summary>
     public static Action<IServiceCollection>? Attach { get; set; }
 }

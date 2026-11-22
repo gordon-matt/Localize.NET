@@ -1,8 +1,6 @@
 namespace Localize;
 
-/// <summary>
-/// Provides constants.
-/// </summary>
+/// <summary>Table names, column lengths, and provider keys shared by every database package.</summary>
 public static class Constants
 {
     /// <summary>Database schema for providers that support one (SQL Server and PostgreSQL).</summary>
@@ -17,41 +15,29 @@ public static class Constants
     /// <summary>Kept apart from the host's migrations history so both can share a database.</summary>
     public const string MigrationsHistoryTable = "__LocalizeMigrationsHistory";
 
-    /// <summary>
-    /// Provides tables.
-    /// </summary>
+    /// <summary>Table names before a provider prefix or schema is applied.</summary>
     public static class Tables
     {
-        /// <summary>
-        /// The languages constant.
-        /// </summary>
+        /// <summary>The language table. The value is <c>Languages</c>.</summary>
         public const string Languages = "Languages";
-        /// <summary>
-        /// The localizable strings constant.
-        /// </summary>
+
+        /// <summary>The UI string table. The value is <c>LocalizableStrings</c>.</summary>
         public const string LocalizableStrings = "LocalizableStrings";
-        /// <summary>
-        /// The localizable properties constant.
-        /// </summary>
+
+        /// <summary>The entity-field table. The value is <c>LocalizableProperties</c>.</summary>
         public const string LocalizableProperties = "LocalizableProperties";
     }
 
-    /// <summary>
-    /// Provides max lengths.
-    /// </summary>
+    /// <summary>Column lengths used by the entity maps.</summary>
     public static class MaxLengths
     {
-        /// <summary>
-        /// The scope identifier constant.
-        /// </summary>
+        /// <summary>The longest scope id. The value is 64.</summary>
         public const int ScopeId = 64;
-        /// <summary>
-        /// The culture code constant.
-        /// </summary>
+
+        /// <summary>The longest culture code. The value is 32.</summary>
         public const int CultureCode = 32;
-        /// <summary>
-        /// The name constant.
-        /// </summary>
+
+        /// <summary>The longest language name. The value is 255.</summary>
         public const int Name = 255;
 
         /// <summary>
@@ -59,40 +45,29 @@ public static class Constants
         /// </summary>
         public const int TextKey = 400;
 
-        /// <summary>
-        /// The entity type constant.
-        /// </summary>
+        /// <summary>The longest entity type name. The value is 256.</summary>
         public const int EntityType = 256;
-        /// <summary>
-        /// The entity identifier constant.
-        /// </summary>
+
+        /// <summary>The longest entity id. The value is 64.</summary>
         public const int EntityId = 64;
-        /// <summary>
-        /// The property constant.
-        /// </summary>
+
+        /// <summary>The longest property name. The value is 128.</summary>
         public const int Property = 128;
     }
 
-    /// <summary>
-    /// Provides database providers.
-    /// </summary>
+    /// <summary>The provider names a context factory reports. Each value matches the constant below.</summary>
     public static class DatabaseProviders
     {
-        /// <summary>
-        /// The my SQL constant.
-        /// </summary>
+        /// <summary>The MySQL provider name. The value is <c>MySql</c>.</summary>
         public const string MySql = "MySql";
-        /// <summary>
-        /// The npgsql constant.
-        /// </summary>
+
+        /// <summary>The PostgreSQL provider name. The value is <c>Npgsql</c>.</summary>
         public const string Npgsql = "Npgsql";
-        /// <summary>
-        /// The sqlite constant.
-        /// </summary>
+
+        /// <summary>The SQLite provider name. The value is <c>Sqlite</c>.</summary>
         public const string Sqlite = "Sqlite";
-        /// <summary>
-        /// The SQL server constant.
-        /// </summary>
+
+        /// <summary>The SQL Server provider name. The value is <c>SqlServer</c>.</summary>
         public const string SqlServer = "SqlServer";
     }
 }

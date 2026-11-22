@@ -7,22 +7,19 @@ public sealed class ResxLocalizationSource(
     IEnumerable<ResxResource> resources,
     ILogger<ResxLocalizationSource> logger) : ILocalizationSource
 {
-    /// <summary>
-    /// Gets the name.
-    /// </summary>
+    /// <summary>The source name. The value is <c>Resx</c>.</summary>
     public string Name => "Resx";
 
-    /// <summary>
-    /// Gets the priority.
-    /// </summary>
+    /// <summary>RESX loses to JSON and the database. The value is <see cref="SourcePriority.Resx"/>.</summary>
     public int Priority => SourcePriority.Resx;
 
     /// <summary>
-    /// Gets the all.
+    /// Strings from each registered resource manager for this culture only. Parent cultures are not read.
+    /// The scope is ignored. An unknown culture returns nothing. Only string entries are kept.
     /// </summary>
-    /// <param name="scopeId">The scope identifier.</param>
-    /// <param name="cultureCode">The culture code.</param>
-    /// <returns>The all.</returns>
+    /// <param name="scopeId">Ignored. RESX is not split by tenant.</param>
+    /// <param name="cultureCode">Already normalized. Empty reads the invariant resources.</param>
+    /// <returns>The merged RESX text. A later manager replaces the same key.</returns>
     public IReadOnlyDictionary<string, string> GetAll(string scopeId, string cultureCode)
     {
         var merged = new Dictionary<string, string>(StringComparer.Ordinal);

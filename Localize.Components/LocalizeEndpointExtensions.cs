@@ -8,12 +8,20 @@ using HttpResult = Microsoft.AspNetCore.Http.IResult;
 
 namespace Localize.Components;
 
-/// <summary>
-/// Provides extension methods for localize endpoints.
-/// </summary>
+/// <summary>Maps the culture switch and the language-pack download.</summary>
 public static class LocalizeEndpointExtensions
 {
     /// <summary>Maps the culture switch and the language-pack download.</summary>
+    /// <param name="endpoints">The endpoint route builder.</param>
+    /// <returns>The same route builder.</returns>
+    /// <remarks>
+    /// <c>GET /localize/culture/{cultureCode}</c> writes <see cref="LocalizeOptions.CultureCookieName"/> and redirects.
+    /// An unknown culture, or a culture the current scope has not enabled, answers 400. With no database, any known culture is accepted.
+    /// <c>returnUrl</c> must be a local path that starts with one slash; anything else redirects to <c>/</c>.
+    /// The cookie is essential, HTTP-only, and lasts 365 days. It is marked secure when the request is HTTPS.
+    /// <c>GET /localize/export/{cultureCode}</c> downloads the stored rows. It answers 404 when no database is registered or the export fails,
+    /// and challenges the caller when the admin pages require a signed-in user. The culture switch stays public.
+    /// </remarks>
     public static IEndpointRouteBuilder MapLocalize(this IEndpointRouteBuilder endpoints)
     {
         endpoints.MapGet($"{LocalizeRoutes.Culture}/{{cultureCode}}", SetCultureAsync);

@@ -3,22 +3,16 @@ namespace Localize.Sources;
 /// <summary>Reads <see cref="ILanguagePack"/> registrations. A new scope is created per load so transient packs work.</summary>
 public sealed class LanguagePackSource(IServiceScopeFactory scopes) : ILocalizationSource
 {
-    /// <summary>
-    /// Gets the name.
-    /// </summary>
+    /// <summary>The source name. The value is <c>LanguagePack</c>.</summary>
     public string Name => "LanguagePack";
 
-    /// <summary>
-    /// Gets the priority.
-    /// </summary>
+    /// <summary>Language packs lose to every other source. The value is <see cref="SourcePriority.LanguagePack"/>.</summary>
     public int Priority => SourcePriority.LanguagePack;
 
-    /// <summary>
-    /// Gets the all.
-    /// </summary>
-    /// <param name="scopeId">The scope identifier.</param>
-    /// <param name="cultureCode">The culture code.</param>
-    /// <returns>The all.</returns>
+    /// <summary>Packs for this culture. The scope is ignored. A later pack replaces the same key. A null value is skipped.</summary>
+    /// <param name="scopeId">Ignored. Packs are not split by tenant.</param>
+    /// <param name="cultureCode">Already normalized. Empty is the invariant culture. The comparison is case-sensitive.</param>
+    /// <returns>The merged pack text for that culture.</returns>
     public IReadOnlyDictionary<string, string> GetAll(string scopeId, string cultureCode)
     {
         var merged = new Dictionary<string, string>(StringComparer.Ordinal);

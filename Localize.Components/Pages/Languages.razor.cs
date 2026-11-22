@@ -2,44 +2,30 @@ using Microsoft.AspNetCore.Components.Forms;
 
 namespace Localize.Components.Pages;
 
-/// <summary>
-/// Represents the languages.
-/// </summary>
+/// <summary>The language admin at <see cref="LocalizeRoutes.Languages"/>. It also imports a pack and resets stored strings.</summary>
 public partial class Languages
 {
-    /// <summary>
-    /// Gets or sets the language service.
-    /// </summary>
+    /// <summary>Loads and saves languages for the current scope.</summary>
     [Inject]
     public ILanguageService LanguageService { get; set; } = default!;
 
-    /// <summary>
-    /// Gets or sets the strings.
-    /// </summary>
+    /// <summary>Imports a file and resets the scope to its language packs.</summary>
     [Inject]
     public ILocalizableStringService Strings { get; set; } = default!;
 
-    /// <summary>
-    /// Gets or sets the options.
-    /// </summary>
+    /// <summary>The options that decide who may open this page.</summary>
     [Inject]
     public IOptions<LocalizeOptions> Options { get; set; } = default!;
 
-    /// <summary>
-    /// Gets or sets the services.
-    /// </summary>
+    /// <summary>The circuit services used to check that access.</summary>
     [Inject]
     public IServiceProvider Services { get; set; } = default!;
 
-    /// <summary>
-    /// Gets or sets the toasts.
-    /// </summary>
+    /// <summary>Shows the result of a save, delete, import, or reset.</summary>
     [Inject]
     public ToastService Toasts { get; set; } = default!;
 
-    /// <summary>
-    /// Gets or sets the dialogs.
-    /// </summary>
+    /// <summary>Confirms a delete or a reset before it runs.</summary>
     [Inject]
     public DialogService Dialogs { get; set; } = default!;
 

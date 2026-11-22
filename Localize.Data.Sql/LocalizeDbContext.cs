@@ -1,6 +1,4 @@
 namespace Localize.Data.Sql;
 
-/// <summary>
-/// Represents the localize database context.
-/// </summary>
+/// <summary>The SQL Server context. Tables live in the <c>localize</c> schema.</summary>
 public class LocalizeDbContext(DbContextOptions<LocalizeDbContext> options) : LocalizeDbContextBase(options);

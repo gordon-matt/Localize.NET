@@ -6,46 +6,30 @@ namespace Localize.Data.Entities;
 /// </summary>
 public class LocalizableProperty : BaseEntity<int>
 {
-    /// <summary>
-    /// Gets or sets the scope identifier.
-    /// </summary>
+    /// <summary>The tenant key. Empty is the single-tenant scope.</summary>
     public string ScopeId { get; set; } = "";
 
-    /// <summary>
-    /// Gets or sets the culture code.
-    /// </summary>
+    /// <summary>The culture. The invariant culture is not written here.</summary>
     public string CultureCode { get; set; } = "";
 
-    /// <summary>
-    /// Gets or sets the entity type.
-    /// </summary>
+    /// <summary>The entity type the caller supplied, usually the type's full name.</summary>
     public string EntityType { get; set; } = "";
 
-    /// <summary>
-    /// Gets or sets the entity identifier.
-    /// </summary>
+    /// <summary>The entity key as text.</summary>
     public string EntityId { get; set; } = "";
 
-    /// <summary>
-    /// Gets or sets the property.
-    /// </summary>
+    /// <summary>The property name.</summary>
     public string Property { get; set; } = "";
 
-    /// <summary>
-    /// Gets or sets the value.
-    /// </summary>
+    /// <summary>The translated text. <see langword="null"/> means the row should not be used.</summary>
     public string? Value { get; set; }
 }
 
-/// <summary>
-/// Represents the localizable property map.
-/// </summary>
+/// <summary>Maps a field translation to <see cref="Constants.Tables.LocalizableProperties"/> with a unique scope, culture, entity, and property.</summary>
 public class LocalizablePropertyMap : IEntityTypeConfiguration<LocalizableProperty>
 {
-    /// <summary>
-    /// Configures the value.
-    /// </summary>
-    /// <param name="builder">The builder.</param>
+    /// <summary>Maps that combination as unique and limits each column to <see cref="Constants.MaxLengths"/>.</summary>
+    /// <param name="builder">The entity builder.</param>
     public void Configure(EntityTypeBuilder<LocalizableProperty> builder)
     {
         builder.ToTable(Constants.Tables.LocalizableProperties, Constants.Schema);

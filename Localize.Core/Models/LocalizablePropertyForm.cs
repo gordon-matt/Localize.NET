@@ -6,28 +6,18 @@ namespace Localize.Models;
 /// </summary>
 public sealed class LocalizablePropertyForm
 {
-    /// <summary>
-    /// Gets or sets the culture code.
-    /// </summary>
+    /// <summary>The culture to write. The invariant culture is rejected, because that text stays on the entity.</summary>
     public string? CultureCode { get; set; }
 
-    /// <summary>
-    /// Gets or sets the entity type.
-    /// </summary>
+    /// <summary>The entity type, usually the type's full name. Required, and at most 256 characters.</summary>
     public string EntityType { get; set; } = "";
 
-    /// <summary>
-    /// Gets or sets the entity identifier.
-    /// </summary>
+    /// <summary>The entity key as text. Required, and at most 64 characters.</summary>
     public string EntityId { get; set; } = "";
 
-    /// <summary>
-    /// Gets or sets the property.
-    /// </summary>
+    /// <summary>The property name. Required, and at most 128 characters.</summary>
     public string Property { get; set; } = "";
 
-    /// <summary>
-    /// Gets or sets the value.
-    /// </summary>
+    /// <summary><see langword="null"/> or empty deletes the stored translation and the entity's own text is used again.</summary>
     public string? Value { get; set; }
 }

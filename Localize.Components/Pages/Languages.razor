@@ -97,7 +97,7 @@ else
                 <p class="nf-validation">@error</p>
             }
             <Field Label="Culture code" For="culture">
-                <CulturePicker Id="culture" @bind-Value="form.CultureCode" Disabled="@(form.Id != 0)" />
+                <CulturePicker Id="culture" @bind-Value="form.CultureCode" @bind-Value:after="ApplyCultureDefaults" Disabled="@(form.Id != 0)" />
                 <span class="nf-hint">Pick the language, then a region if the text differs by country.</span>
             </Field>
             <Field Label="Name" For="name">

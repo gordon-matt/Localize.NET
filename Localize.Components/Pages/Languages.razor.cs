@@ -31,6 +31,9 @@ public partial class Languages
 
     private List<LanguageModel> languages = [];
     private LanguageForm form = new();
+
+    // Display name last copied from the culture. A name that still matches it is replaced when the culture changes.
+    private string? suggestedName;
     private string? importCulture;
     private string? loadError;
     private string? error;
@@ -70,6 +73,7 @@ public partial class Languages
     private void NewLanguage()
     {
         form = new LanguageForm();
+        suggestedName = null;
         error = null;
         editing = true;
     }
@@ -90,6 +94,35 @@ public partial class Languages
     }
 
     private void CloseEditor() => editing = false;
+
+    private void ApplyCultureDefaults()
+    {
+        if (form.Id != 0)
+        {
+            return;
+        }
+
+        bool nameFollowsCulture = string.IsNullOrWhiteSpace(form.Name) || form.Name == suggestedName;
+        if (!CultureCodes.IsKnown(form.CultureCode))
+        {
+            if (nameFollowsCulture)
+            {
+                form.Name = "";
+            }
+
+            suggestedName = null;
+            return;
+        }
+
+        string displayName = CultureCodes.DisplayName(form.CultureCode);
+        if (nameFollowsCulture)
+        {
+            form.Name = displayName;
+            form.IsRightToLeft = CultureCodes.IsRightToLeft(form.CultureCode);
+        }
+
+        suggestedName = displayName;
+    }
 
     private async Task SaveAsync()
     {

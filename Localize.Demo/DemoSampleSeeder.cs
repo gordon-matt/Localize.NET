@@ -29,6 +29,7 @@ internal sealed class DemoSampleSeeder(IServiceScopeFactory scopes, ILogger<Demo
         await EnsureFolderAsync(external, "wwwroot/lib/greet", "Greet", cancellationToken);
         await EnsureFolderAsync(external, "wwwroot/lib/shop", "Shop", cancellationToken);
         await EnsureFolderAsync(external, "wwwroot/js/calendar", "Calendar", cancellationToken);
+        await EnsureFolderAsync(external, "wwwroot/lib/datatables.net-plugins/i18n", "DataTables", cancellationToken);
     }
 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;

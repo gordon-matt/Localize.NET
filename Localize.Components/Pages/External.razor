@@ -68,8 +68,11 @@ else
                         <td>@folder.Keys</td>
                         <td class="nf-cell-actions">
                             <span class="nf-row-actions">
-                                <a class="nf-icon-button" href="@LocalizeRoutes.ExternalFolder(folder.Id)" title="Open" aria-label="Open">
-                                    <Icon Name="external" alt="Open" />
+                                <button type="button" class="nf-icon-button" title="Edit" aria-label="Edit" @onclick="() => OpenEditAsync(folder)" disabled="@busy">
+                                    <Icon Name="edit" alt="Edit" />
+                                </button>
+                                <a class="nf-icon-button" href="@LocalizeRoutes.ExternalFolder(folder.Id)" title="Languages" aria-label="Languages">
+                                    <Icon Name="globe" alt="Languages" />
                                 </a>
                                 <button type="button" class="nf-icon-button nf-danger-hover" title="Remove" aria-label="Remove" @onclick="() => RemoveAsync(folder)" disabled="@busy">
                                     <Icon Name="trash" alt="Remove" />
@@ -81,4 +84,37 @@ else
             </tbody>
         </Table>
     }
+}
+
+@if (defaultFolder is not null)
+{
+    <Drawer Title="Edit external folder" Open="true" Scrim="true" OnClose="CloseEdit" Width="28rem">
+        <Actions>
+            <button type="button" class="nf-icon-button nf-button-primary" title="Save" aria-label="Save" @onclick="SaveAsync" disabled="@busy">
+                <Icon Name="save" alt="Save" />
+            </button>
+        </Actions>
+        <ChildContent>
+            @if (!string.IsNullOrWhiteSpace(defaultError))
+            {
+                <p class="nf-validation">@defaultError</p>
+            }
+            @if (defaultLanguages.Count == 0)
+            {
+                <p>This folder has no language files.</p>
+            }
+            else
+            {
+                <Field Label="Default Language" For="external-default">
+                    <select id="external-default" class="nf-select nf-select-block" @bind="defaultCulture" disabled="@busy">
+                        @foreach (var language in defaultLanguages)
+                        {
+                            <option value="@OptionValue(language.CultureCode)">@language.Name</option>
+                        }
+                    </select>
+                    <span class="nf-hint">Other languages in @defaultFolder.Name are compared with this one. A folder with no English file can use another language as the source text.</span>
+                </Field>
+            }
+        </ChildContent>
+    </Drawer>
 }

@@ -65,6 +65,15 @@ public interface IExternalStringService
         CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Stores the language other files in the folder are compared with.
+    /// </summary>
+    /// <param name="folderId">The folder row id.</param>
+    /// <param name="cultureCode">A culture in the folder. <c>default</c>, blank, or invariant is the default file.</param>
+    /// <param name="cancellationToken">A token that can cancel the write.</param>
+    /// <returns>Success, not found when the folder or the language is unknown, or invalid when the culture cannot be used.</returns>
+    Task<Result> SetDefaultCultureAsync(int folderId, string? cultureCode, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Writes the saved originals back over the files and deletes culture files that were not there when the folder was added.
     /// A file that already matches its original is left unchanged.
     /// </summary>

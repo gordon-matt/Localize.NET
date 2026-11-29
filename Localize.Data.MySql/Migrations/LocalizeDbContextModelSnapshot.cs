@@ -24,6 +24,11 @@ namespace Localize.Data.MySql.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
+                    b.Property<string>("DefaultCulture")
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(32)");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(255)

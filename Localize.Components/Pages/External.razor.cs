@@ -27,6 +27,10 @@ public partial class External
     private string? path;
     private string? name;
     private string? loadError;
+    private List<ExternalLanguageModel> defaultLanguages = [];
+    private ExternalFolderModel? defaultFolder;
+    private string? defaultCulture;
+    private string? defaultError;
     private bool loading = true;
     private bool denied;
     private bool busy;
@@ -101,4 +105,46 @@ public partial class External
         Toasts.Success($"{folder.Name} was removed.");
         await LoadAsync();
     }
+
+    private async Task OpenEditAsync(ExternalFolderModel folder)
+    {
+        busy = true;
+        var detail = await ExternalStrings.GetAsync(folder.Id);
+        busy = false;
+        if (!detail.IsSuccess)
+        {
+            Toasts.ShowFailure(detail);
+            return;
+        }
+
+        defaultFolder = folder;
+        defaultLanguages = [.. detail.Value.Languages];
+        defaultCulture = OptionValue(detail.Value.ReferenceCulture);
+        defaultError = null;
+    }
+
+    private void CloseEdit() => defaultFolder = null;
+
+    private async Task SaveAsync()
+    {
+        if (defaultFolder is null)
+        {
+            return;
+        }
+
+        busy = true;
+        var saved = await ExternalStrings.SetDefaultCultureAsync(defaultFolder.Id, defaultCulture);
+        busy = false;
+        if (!saved.IsSuccess)
+        {
+            defaultError = saved.GetDisplayMessage();
+            return;
+        }
+
+        string name = defaultFolder.Name;
+        defaultFolder = null;
+        Toasts.Success($"The default language for {name} was saved.");
+    }
+
+    private static string OptionValue(string culture) => culture.Length == 0 ? "default" : culture;
 }

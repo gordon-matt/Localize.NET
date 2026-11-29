@@ -69,6 +69,37 @@ public class ExternalStringServiceTests
     }
 
     [Fact]
+    public async Task A_chosen_default_language_is_used_when_english_is_missing()
+    {
+        await using var database = new TestDatabase();
+        using var scope = database.Services.CreateScope();
+        var external = scope.ServiceProvider.GetRequiredService<IExternalStringService>();
+        string folder = database.CreateFolder(new Dictionary<string, string>
+        {
+            ["de.json"] = """{ "hello": "Hallo", "bye": "Tschüss" }""",
+            ["fr.json"] = """{ "hello": "Bonjour" }""",
+        });
+
+        var added = await external.AddAsync(folder, "Sample");
+        Assert.True(added.IsSuccess);
+
+        var before = await external.ListStringsAsync(added.Value.Id, "fr");
+        Assert.Equal("de", before.Value.ReferenceCulture);
+
+        var chosen = await external.SetDefaultCultureAsync(added.Value.Id, "fr");
+        Assert.True(chosen.IsSuccess);
+
+        var after = await external.ListStringsAsync(added.Value.Id, "de");
+        Assert.Equal("fr", after.Value.ReferenceCulture);
+        var bye = Assert.Single(after.Value.Strings, item => item.Key == "bye");
+        Assert.Null(bye.ReferenceValue);
+        Assert.Equal("Tschüss", bye.Value);
+
+        var missing = await external.SetDefaultCultureAsync(added.Value.Id, "es");
+        Assert.False(missing.IsSuccess);
+    }
+
+    [Fact]
     public async Task The_same_folder_cannot_be_added_twice_and_remove_leaves_the_files()
     {
         await using var database = new TestDatabase();

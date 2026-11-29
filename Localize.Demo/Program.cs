@@ -51,6 +51,12 @@ builder.Services.BuildMenu(menu =>
         item.Url = "/tinymce";
         item.Icon = "edit";
         item.MatchAll = true;
+    }).AddCustom(item =>
+    {
+        item.Title = "DataTables";
+        item.Url = "/datatables";
+        item.Icon = "grid";
+        item.MatchAll = true;
     });
     menu.IncludeRegistered();
 });

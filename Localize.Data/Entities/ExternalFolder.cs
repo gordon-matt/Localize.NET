@@ -13,6 +13,13 @@ public class ExternalFolder : BaseEntity<int>
     /// The folder path. A relative path is resolved from the content root. The files stay at this path.
     /// </summary>
     public string Path { get; set; } = "";
+
+    /// <summary>
+    /// The culture other languages are compared with. <see langword="null"/> lets the editor choose:
+    /// <c>en</c>, then <c>en-US</c>, then the default file, then the culture whose files have the most keys.
+    /// Empty is the default file.
+    /// </summary>
+    public string? DefaultCulture { get; set; }
 }
 
 /// <summary>Maps a folder to <see cref="Constants.Tables.ExternalFolders"/>.</summary>
@@ -27,6 +34,7 @@ public class ExternalFolderMap : IEntityTypeConfiguration<ExternalFolder>
         builder.Property(folder => folder.ScopeId).IsRequired().HasMaxLength(Constants.MaxLengths.ScopeId).IsUnicode(false);
         builder.Property(folder => folder.Name).IsRequired().HasMaxLength(Constants.MaxLengths.Name).IsUnicode(true);
         builder.Property(folder => folder.Path).IsRequired().HasMaxLength(Constants.MaxLengths.Path).IsUnicode(true);
+        builder.Property(folder => folder.DefaultCulture).HasMaxLength(Constants.MaxLengths.CultureCode).IsUnicode(false);
         builder.HasIndex(folder => folder.ScopeId);
     }
 }

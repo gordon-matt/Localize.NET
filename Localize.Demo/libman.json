@@ -5,6 +5,32 @@
     {
       "library": "tinymce@8.11.0",
       "destination": "wwwroot/lib/tinymce/"
+    },
+    {
+      "library": "jquery@3.7.1",
+      "destination": "wwwroot/lib/jquery/",
+      "files": [
+        "dist/jquery.min.js"
+      ]
+    },
+    {
+      "library": "datatables@1.10.18",
+      "destination": "wwwroot/lib/datatables/"
+    },
+    {
+      "provider": "jsdelivr",
+      "library": "datatables.net-plugins@3.1.5",
+      "destination": "wwwroot/lib/datatables.net-plugins/",
+      "files": [
+        "i18n/af.json",
+        "i18n/de-DE.json",
+        "i18n/fr-FR.json",
+        "i18n/it-IT.json",
+        "i18n/vi.json",
+        "i18n/zh.json",
+        "i18n/zh-HANT.json",
+        "i18n/ar.json"
+      ]
     }
   ]
 }

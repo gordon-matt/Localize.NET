@@ -1,0 +1,53 @@
+@page "/datatables"
+
+<PageTitle>DataTables</PageTitle>
+
+<PageHeader Title="DataTables" Icon="grid" Description="The table asks for the language file that matches the culture selected in Localize.">
+    <Actions>
+        <a class="nf-icon-button" href="/" title="Home" aria-label="Home">
+            <Icon Name="home" alt="Home" />
+        </a>
+    </Actions>
+</PageHeader>
+
+<LanguageSwitcher />
+
+<p>@Summary</p>
+@if (PackUrl is null)
+{
+    <p class="nf-hint">English is built into DataTables, so no language file is loaded.</p>
+}
+else if (PackExists)
+{
+    <p class="nf-hint">Loading <code>@PackUrl</code>.</p>
+}
+else
+{
+    <p class="nf-hint">There is no <code>@PackUrl</code>. DataTables requests it and keeps English when the file is missing.</p>
+}
+
+@if (scriptError is not null)
+{
+    <p class="nf-validation">@scriptError</p>
+}
+
+<div id="datatables-host" class="dt-demo"></div>
+
+<style>
+    .dt-demo {
+        margin-top: 1.25rem;
+        padding: 1rem;
+        background: #fff;
+        color: #333;
+        color-scheme: light;
+        border-radius: 0.5rem;
+    }
+
+    .dt-demo .dataTables_wrapper,
+    .dt-demo table.dataTable,
+    .dt-demo input,
+    .dt-demo select {
+        color: #333;
+        background-color: #fff;
+    }
+</style>

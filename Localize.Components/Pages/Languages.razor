@@ -4,8 +4,9 @@
 
 <PageHeader Title="Languages" Icon="globe" Description="Cultures visitors can switch to. Strings for a culture are edited from its row.">
     <Actions>
-        <a class="nf-icon-button" href="@LocalizeRoutes.External" title="External files" aria-label="External files">
-            <FolderOpenIcon />
+        <a class="nf-button" href="@LocalizeRoutes.External">
+            <Icon Name="external" />
+            External
         </a>
     </Actions>
 </PageHeader>
@@ -131,13 +132,15 @@ else
             <Field Label="Sort order" For="order">
                 <InputNumber id="order" class="nf-input" @bind-Value="form.SortOrder" />
             </Field>
-            <Field Label="Right to left" For="rtl">
-                <InputCheckbox id="rtl" @bind-Value="form.IsRightToLeft" />
-            </Field>
-            <Field Label="Enabled" For="enabled">
-                <InputCheckbox id="enabled" @bind-Value="form.IsEnabled" />
-                <span class="nf-hint">Only enabled languages appear in the switcher.</span>
-            </Field>
+            <label class="nf-check">
+                <InputCheckbox @bind-Value="form.IsRightToLeft" />
+                Right to left
+            </label>
+            <label class="nf-check">
+                <InputCheckbox @bind-Value="form.IsEnabled" />
+                Enabled
+            </label>
+            <span class="nf-hint">Only enabled languages appear in the switcher.</span>
         </EditForm>
         </ChildContent>
     </Drawer>

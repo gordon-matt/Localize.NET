@@ -187,7 +187,43 @@ public sealed class ExternalStringService(
             found.Value.Name,
             found.Value.Path,
             root is not null && Directory.Exists(root),
+            found.Value.DefaultCulture,
+            ChooseReference(catalog.Value, found.Value.DefaultCulture),
             languages));
+    }
+
+    /// <inheritdoc/>
+    public async Task<Result> SetDefaultCultureAsync(
+        int folderId,
+        string? cultureCode,
+        CancellationToken cancellationToken = default)
+    {
+        var found = await FindFolderAsync(folderId, cancellationToken);
+        if (!found.IsSuccess)
+        {
+            return found.ToVoid();
+        }
+
+        string culture = NormalizeCulture(cultureCode);
+        if (!IsSafeCulture(culture))
+        {
+            return Result.NotFound("That language is not in this folder.");
+        }
+
+        var catalog = await LoadCatalogAsync(found.Value, cancellationToken);
+        if (!catalog.IsSuccess)
+        {
+            return catalog.ToVoid();
+        }
+
+        if (!catalog.Value.Cultures.Contains(culture))
+        {
+            return Result.NotFound("That language is not in this folder.");
+        }
+
+        found.Value.DefaultCulture = culture;
+        await folders.UpdateAsync(found.Value, ContextOptions.ForCancellationToken(cancellationToken));
+        return Result.Success();
     }
 
     /// <inheritdoc/>
@@ -219,7 +255,7 @@ public sealed class ExternalStringService(
             return Result<ExternalStringList>.NotFound("That language is not in this folder.");
         }
 
-        string reference = ChooseReference(catalog.Value);
+        string reference = ChooseReference(catalog.Value, found.Value.DefaultCulture);
         var items = catalog.Value.Keys.Values
             .Select(key => ToStringModel(key, culture, reference, catalog.Value))
             .OrderBy(item => item.Key, StringComparer.OrdinalIgnoreCase)
@@ -549,11 +585,19 @@ public sealed class ExternalStringService(
         return new ExternalFolderModel(folder.Id, folder.Name, folder.Path, languages, keys);
     }
 
-    private static string ChooseReference(Catalog catalog) => catalog.Cultures
-        .OrderBy(LanguageRank)
-        .ThenByDescending(culture => catalog.Keys.Values.Count(key => key.Values.ContainsKey(culture)))
-        .ThenBy(culture => culture, StringComparer.Ordinal)
-        .First();
+    private static string ChooseReference(Catalog catalog, string? chosen)
+    {
+        if (chosen is not null && catalog.Cultures.Contains(chosen))
+        {
+            return chosen;
+        }
+
+        return catalog.Cultures
+            .OrderBy(LanguageRank)
+            .ThenByDescending(culture => catalog.Keys.Values.Count(key => key.Values.ContainsKey(culture)))
+            .ThenBy(culture => culture, StringComparer.Ordinal)
+            .First();
+    }
 
     private static int LanguageRank(string culture) => culture switch
     {

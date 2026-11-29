@@ -174,11 +174,15 @@ Dependo returns every concrete `ILanguagePack`, including one that is not marked
 
 ## External files
 
-A folder of JSON that some other library already loads can be edited without copying those strings into the catalog. The Languages page has an External files button. Enter the folder and give it a name. The path is relative to the content root unless it is a full path. Home on that page returns to Languages.
+A folder of JSON that some other library already loads can be edited without copying those strings into the catalog. The Languages page has an External button. Enter the folder and give it a name. The path is relative to the content root unless it is a full path. Home on that page returns to Languages.
 
 A file is included when its name or its parent folder is a culture .NET knows, such as `fr`, `fr-FR`, or `zh-Hans`. `fr.json` and `fr/translations.json` are French. `default.json` is the default language. A name .NET does not know, such as `package.json` or `xx.json`, is skipped and left on disk. If none of the JSON files name a known culture, the folder is not added. Nested objects stay nested. A property whose name contains a dot stays one key. The key shown in the editor joins the property names with dots.
 
 The editor lists every key found in any file. A language that has no value for a key shows a blank row. Saving writes that key into the file for that language, creating the file when the folder already uses that pattern for another language. Clearing the text removes the key. File names and folders are left as they are. Saving rewrites that one file as indented JSON. The other files are not rewritten.
+
+Each other language is shown beside a default language for that folder. The Default language button on the folder list opens a drawer and stores the choice. Until one is chosen, the editor prefers a file named `en`, then `en-US`, then `default.json`. When none of those exist, it uses the culture whose files currently have the most keys. Equal counts use the culture name. A library that ships no English file, because English is built in, can still be compared by choosing one of the files that is there.
+
+That works when the files are ordinary JSON. DataTables language files are JSON, so External files can edit them. TinyMCE language packs are not. They are JavaScript in a form that belongs to TinyMCE, and this editor does not read them. For a library like that, the demo only loads the pack that matches the culture selected in Localize. The DataTables demo page does the same with the JSON file for the selected culture, and that folder can also be edited here.
 
 Adding the folder copies each value into `ExternalStrings`, and the folder into `ExternalFolders`. That copy is the default. Reset writes it back and deletes culture files that were not in the folder then. A file that already matches the copy is left byte for byte. Removing the folder deletes the copy and leaves the files on disk. The copy is taken once, when the folder is added. A later edit changes the file and leaves the copy alone.
 

@@ -176,9 +176,16 @@ public partial class ExternalStrings
         return Task.CompletedTask;
     }
 
-    private Task ToggleMissing()
+    private Task ShowAll()
     {
-        missingOnly = !missingOnly;
+        missingOnly = false;
+        pageNumber = 1;
+        return Task.CompletedTask;
+    }
+
+    private Task ShowMissing()
+    {
+        missingOnly = true;
         pageNumber = 1;
         return Task.CompletedTask;
     }

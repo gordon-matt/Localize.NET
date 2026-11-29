@@ -12,6 +12,9 @@
         <a class="nf-icon-button" href="/tinymce" title="TinyMCE" aria-label="TinyMCE">
             <Icon Name="edit" alt="TinyMCE" />
         </a>
+        <a class="nf-icon-button" href="/datatables" title="DataTables" aria-label="DataTables">
+            <Icon Name="grid" alt="DataTables" />
+        </a>
     </Actions>
 </PageHeader>
 
@@ -81,6 +84,7 @@
     <li><code>wwwroot/lib/shop</code> keeps one file per culture folder: <code>en/translations.json</code>, <code>fr/translations.json</code>, and <code>de/translations.json</code>.</li>
     <li><code>wwwroot/js/calendar</code> uses regional names and nested objects: <code>en-US.json</code>, <code>fr-FR.json</code>, and <code>de-DE.json</code>.</li>
     <li><code>wwwroot/js/tinymce/langs</code> holds TinyMCE language packs. The <a href="/tinymce">TinyMCE</a> page loads the pack for the current culture. French is not in that folder.</li>
+    <li><code>wwwroot/lib/datatables.net-plugins/i18n</code> holds DataTables language files. The <a href="/datatables">DataTables</a> page loads the file for the current culture. Those files are ordinary JSON, so External files can edit that folder.</li>
 </ul>
 <p>
     <a href="@LocalizeRoutes.Languages">Languages</a> opens them from External files.

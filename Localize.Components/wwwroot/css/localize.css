@@ -58,6 +58,19 @@ html[data-theme] .nf-textarea::placeholder {
     margin-bottom: 0.75rem;
 }
 
+.lz-show {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin-bottom: 0.75rem;
+}
+
+.lz-show label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
 html[data-theme] .nf-input::file-selector-button {
     margin-right: 0.75rem;
     padding: 0.35rem 0.7rem;

@@ -1,0 +1,160 @@
+@page "/localize/external/{FolderId:int}/{CultureCode}"
+
+<PageTitle>@Title</PageTitle>
+
+<PageHeader Title="@Title" Icon="globe" Description="@Description">
+    <Actions>
+        <a class="nf-icon-button" href="@BackHref" title="Languages" aria-label="Languages">
+            <Icon Name="arrow-left" alt="Languages" />
+        </a>
+        <button type="button" class="nf-icon-button @(missingOnly ? "is-active" : null)" title="@(missingOnly ? "Show all" : "Show missing")" aria-label="@(missingOnly ? "Show all" : "Show missing")" @onclick="ToggleMissing">
+            <Icon Name="@(missingOnly ? "grid" : "eye")" alt="@(missingOnly ? "Show all" : "Show missing")" />
+        </button>
+    </Actions>
+</PageHeader>
+
+@if (loading)
+{
+    <p class="nf-muted">Loading.</p>
+}
+else if (denied)
+{
+    <EmptyState Icon="alert" Title="You can't edit external files" Description="Sign in with a role that is allowed to edit them." />
+}
+else if (loadError is not null)
+{
+    <EmptyState Icon="alert" Title="The strings could not be read" Description="@loadError" />
+}
+else
+{
+    <SearchField Value="@search" ValueChanged="OnSearch" Placeholder="Search keys and text" Shortcut="true" />
+
+    @if (filtered.Count == 0)
+    {
+        <EmptyState Icon="search" Title="@EmptyTitle" />
+    }
+    else
+    {
+        <Table>
+            <thead>
+                <tr>
+                    <th>Key</th>
+                    @if (ShowFile)
+                    {
+                        <th>File</th>
+                    }
+                    @if (IsReference)
+                    {
+                        <th>Text</th>
+                    }
+                    else
+                    {
+                        <th>@ReferenceLabel</th>
+                        <th>@CultureLabel</th>
+                    }
+                    <th class="nf-cell-actions"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in pageRows)
+                {
+                    <tr>
+                        <td class="nf-mono">@row.Key</td>
+                        @if (ShowFile)
+                        {
+                            <td class="nf-mono">@row.RelativePath</td>
+                        }
+                        @if (IsReference)
+                        {
+                            <td>
+                                @if (row.Value is null)
+                                {
+                                    <span class="nf-muted">Missing</span>
+                                }
+                                else
+                                {
+                                    @row.Value
+                                }
+                            </td>
+                        }
+                        else
+                        {
+                            <td>
+                                @if (row.ReferenceValue is null)
+                                {
+                                    <span class="nf-muted">Missing</span>
+                                }
+                                else
+                                {
+                                    @row.ReferenceValue
+                                }
+                            </td>
+                            <td>
+                                @if (row.Value is null)
+                                {
+                                    <span class="nf-muted">Missing</span>
+                                }
+                                else
+                                {
+                                    @row.Value
+                                }
+                            </td>
+                        }
+                        <td class="nf-cell-actions">
+                            <span class="nf-row-actions">
+                                <button type="button" class="nf-icon-button" title="Edit" aria-label="Edit" @onclick="() => Edit(row)">
+                                    <Icon Name="edit" alt="Edit" />
+                                </button>
+                            </span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </Table>
+        <Pager PageNumber="pageNumber"
+               PageSize="pageSize"
+               TotalCount="filtered.Count"
+               PageNumberChanged="ChangePage"
+               PageSizeChanged="ChangePageSize"
+               PageSizes="PageSizes" />
+    }
+}
+
+@if (selected is not null)
+{
+    <Drawer Title="@selected.Key" Open="true" Scrim="true" OnClose="CloseEditor" Width="36rem">
+        <Actions>
+            <button type="button" class="nf-icon-button nf-button-primary" title="Save" aria-label="Save" @onclick="SaveAsync" disabled="@busy">
+                <Icon Name="save" alt="Save" />
+            </button>
+            <button type="button" class="nf-icon-button" title="Use original" aria-label="Use original" @onclick="UseOriginal" disabled="@busy">
+                <Icon Name="refresh" alt="Use original" />
+            </button>
+        </Actions>
+        <ChildContent>
+        @if (!string.IsNullOrWhiteSpace(error))
+        {
+            <p class="nf-validation">@error</p>
+        }
+        <Field Label="File">
+            <p class="nf-mono">@selected.RelativePath</p>
+        </Field>
+        @if (!IsReference)
+        {
+            <Field Label="@ReferenceLabel">
+                <p>@(selected.ReferenceValue is null ? "Missing." : selected.ReferenceValue)</p>
+            </Field>
+        }
+        @if (selected.OriginalValue is not null)
+        {
+            <Field Label="Original">
+                <p>@(selected.OriginalValue.Length == 0 ? "Empty." : selected.OriginalValue)</p>
+            </Field>
+        }
+        <Field Label="@CultureLabel" For="translation">
+            <InputTextArea id="translation" class="nf-textarea" @bind-Value="draft" />
+            <span class="nf-hint">Leave this empty to remove the key from the file. Reset on the language list puts the original text back. The file name stays the same.</span>
+        </Field>
+        </ChildContent>
+    </Drawer>
+}

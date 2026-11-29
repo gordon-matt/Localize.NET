@@ -1,3 +1,4 @@
+using Localize.External;
 using Localize.Languages;
 using Localize.Models;
 using Localize.Strings;
@@ -5,8 +6,9 @@ using Localize.Strings;
 namespace Localize.Demo;
 
 /// <summary>
-/// Enables French and neutral French, and stores one database row so the home page
-/// can show priority 100 winning over the files. An existing row is left as the editor saved it.
+/// Enables French and neutral French, stores one database row so the home page can show
+/// priority 100 winning over the files, and registers the sample external folders.
+/// An existing row or folder is left as it was.
 /// </summary>
 internal sealed class DemoSampleSeeder(IServiceScopeFactory scopes, ILogger<DemoSampleSeeder> logger) : IHostedService
 {
@@ -15,12 +17,18 @@ internal sealed class DemoSampleSeeder(IServiceScopeFactory scopes, ILogger<Demo
         using var scope = scopes.CreateScope();
         var languages = scope.ServiceProvider.GetRequiredService<ILanguageService>();
         var strings = scope.ServiceProvider.GetRequiredService<ILocalizableStringService>();
+        var external = scope.ServiceProvider.GetRequiredService<IExternalStringService>();
 
         await EnsureLanguageAsync(languages, "fr", "French", sortOrder: 1, cancellationToken);
         await EnsureLanguageAsync(languages, "fr-FR", "French (France)", sortOrder: 2, cancellationToken);
+        await EnsureLanguageAsync(languages, "de", "German", sortOrder: 3, cancellationToken);
 
         await EnsureStringAsync(strings, null, "Demo/Only.Database", "Hello from the database.", cancellationToken);
         await EnsureStringAsync(strings, "fr-FR", "Demo/Only.Database", "Bonjour depuis la base de données.", cancellationToken);
+
+        await EnsureFolderAsync(external, "wwwroot/lib/greet", "Greet", cancellationToken);
+        await EnsureFolderAsync(external, "wwwroot/lib/shop", "Shop", cancellationToken);
+        await EnsureFolderAsync(external, "wwwroot/js/calendar", "Calendar", cancellationToken);
     }
 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
@@ -96,6 +104,31 @@ internal sealed class DemoSampleSeeder(IServiceScopeFactory scopes, ILogger<Demo
         if (!saved.IsSuccess)
         {
             logger.LogWarning("Could not store the demo string {Key}.", key);
+        }
+    }
+
+    private async Task EnsureFolderAsync(
+        IExternalStringService external,
+        string path,
+        string name,
+        CancellationToken cancellationToken)
+    {
+        var listed = await external.ListAsync(cancellationToken);
+        if (!listed.IsSuccess)
+        {
+            logger.LogWarning("Could not list external folders while seeding the demo.");
+            return;
+        }
+
+        if (listed.Value.Any(folder => folder.Path.Equals(path, StringComparison.OrdinalIgnoreCase)))
+        {
+            return;
+        }
+
+        var added = await external.AddAsync(path, name, cancellationToken);
+        if (!added.IsSuccess)
+        {
+            logger.LogWarning("Could not add the demo folder {Path}.", path);
         }
     }
 }

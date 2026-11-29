@@ -5,8 +5,12 @@
 
 <PageHeader Title="@Title" Icon="globe" Description="@Description">
     <Actions>
-        <a class="nf-button" href="@LocalizeRoutes.Languages">Languages</a>
-        <a class="nf-button" href="@ExportHref" download data-enhance-nav="false" onclick="event.stopPropagation()">Export</a>
+        <a class="nf-icon-button" href="@LocalizeRoutes.Languages" title="Back" aria-label="Back">
+            <Icon Name="arrow-left" alt="Back" />
+        </a>
+        <a class="nf-icon-button" href="@ExportHref" download title="Export" aria-label="Export" data-enhance-nav="false" onclick="event.stopPropagation()">
+            <Icon Name="download" alt="Export" />
+        </a>
     </Actions>
 </PageHeader>
 
@@ -24,7 +28,7 @@ else if (loadError is not null)
 }
 else
 {
-    <SearchField Value="search" ValueChanged="OnSearch" Placeholder="Search keys and text" Shortcut="true" />
+    <SearchField Value="@search" ValueChanged="OnSearch" Placeholder="Search keys and text" Shortcut="true" />
 
     @if (filtered.Count == 0)
     {
@@ -32,7 +36,9 @@ else
             @if (string.IsNullOrWhiteSpace(search))
             {
                 <p>Add a language pack, a JSON or RESX file, or turn on missing-key tracking and render a page.</p>
-                <a class="nf-button" href="@LocalizeRoutes.Languages">Back to languages</a>
+                <a class="nf-icon-button" href="@LocalizeRoutes.Languages" title="Back to languages" aria-label="Back to languages">
+                    <Icon Name="arrow-left" alt="Back to languages" />
+                </a>
             }
         </EmptyState>
     }
@@ -51,7 +57,7 @@ else
                         <th>Default</th>
                         <th>@CultureLabel</th>
                     }
-                    <th></th>
+                    <th class="nf-cell-actions"></th>
                 </tr>
             </thead>
             <tbody>
@@ -77,8 +83,12 @@ else
                                 }
                             </td>
                         }
-                        <td>
-                            <button type="button" class="nf-button" @onclick="() => Edit(row)">Edit</button>
+                        <td class="nf-cell-actions">
+                            <span class="nf-row-actions">
+                                <button type="button" class="nf-icon-button" title="Edit" aria-label="Edit" @onclick="() => Edit(row)">
+                                    <Icon Name="edit" alt="Edit" />
+                                </button>
+                            </span>
                         </td>
                     </tr>
                 }
@@ -97,10 +107,14 @@ else
 {
     <Drawer Title="@selected.Key" Open="true" Scrim="true" OnClose="CloseEditor" Width="36rem">
         <Actions>
-            <button type="button" class="nf-button nf-button-primary" @onclick="SaveAsync" disabled="@busy">Save</button>
+            <button type="button" class="nf-icon-button nf-button-primary" title="Save" aria-label="Save" @onclick="SaveAsync" disabled="@busy">
+                <Icon Name="save" alt="Save" />
+            </button>
             @if (selected.IsStored)
             {
-                <button type="button" class="nf-button nf-button-danger" @onclick="DeleteAsync" disabled="@busy">Delete</button>
+                <button type="button" class="nf-icon-button nf-danger-hover" title="Delete" aria-label="Delete" @onclick="DeleteAsync" disabled="@busy">
+                    <Icon Name="trash" alt="Delete" />
+                </button>
             }
         </Actions>
         <ChildContent>

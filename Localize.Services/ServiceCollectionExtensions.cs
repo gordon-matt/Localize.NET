@@ -145,6 +145,8 @@ public static class ServiceCollectionExtensions
         AddRepository<Language>(services);
         AddRepository<LocalizableString>(services);
         AddRepository<LocalizableProperty>(services);
+        AddRepository<ExternalFolder>(services);
+        AddRepository<ExternalString>(services);
 
         services.AddSingleton<DatabaseLocalizationSource>();
         services.AddSingleton<ILocalizationSource>(static provider => provider.GetRequiredService<DatabaseLocalizationSource>());
@@ -153,6 +155,7 @@ public static class ServiceCollectionExtensions
         services.TryAddScoped<ILanguageService, LanguageService>();
         services.TryAddScoped<ILocalizableStringService, LocalizableStringService>();
         services.TryAddScoped<ILocalizablePropertyService, LocalizablePropertyService>();
+        services.TryAddScoped<IExternalStringService, ExternalStringService>();
         services.AddHostedService<LocalizeDatabaseInitializer>();
     }
 

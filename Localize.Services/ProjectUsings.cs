@@ -5,6 +5,7 @@ global using Extenso.Data.Entity;
 global using Heroicsoft.NetForge.Results;
 global using Localize.Data;
 global using Localize.Data.Entities;
+global using Localize.External;
 global using Localize.Models;
 global using Localize.Sources;
 global using Localize.Tracking;

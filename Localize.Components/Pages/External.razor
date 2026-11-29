@@ -1,0 +1,84 @@
+@page "/localize/external"
+
+<PageTitle>External files</PageTitle>
+
+<PageHeader Title="External files" Icon="globe" Description="JSON language files that stay in their own folders. Adding a folder saves a copy of the current text so the files can be reset.">
+    <Actions>
+        <a class="nf-icon-button" href="@LocalizeRoutes.Languages" title="Home" aria-label="Home">
+            <Icon Name="home" alt="Home" />
+        </a>
+    </Actions>
+</PageHeader>
+
+@if (loading)
+{
+    <p class="nf-muted">Loading.</p>
+}
+else if (denied)
+{
+    <EmptyState Icon="alert" Title="You can't manage external files" Description="Sign in with a role that is allowed to edit them." />
+}
+else if (loadError is not null)
+{
+    <EmptyState Icon="alert" Title="The folders could not be read" Description="@loadError" />
+}
+else
+{
+    <div class="nf-field">
+        <label for="external-path">Add a folder</label>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: flex-start">
+            <div style="min-width: 16rem; flex: 1">
+                <InputText id="external-path" class="nf-input" @bind-Value="path" placeholder="wwwroot/lib/greet" disabled="@busy" />
+            </div>
+            <div style="min-width: 12rem">
+                <InputText id="external-name" class="nf-input" @bind-Value="name" placeholder="Name" disabled="@busy" />
+            </div>
+            <button type="button" class="nf-icon-button nf-button-primary" title="Add folder" aria-label="Add folder" @onclick="AddAsync" disabled="@busy">
+                <Icon Name="plus" alt="Add folder" />
+            </button>
+        </div>
+        <span class="nf-hint">A path relative to the application, or a full path. Files named for a culture are included, such as fr.json or fr/translations.json.</span>
+    </div>
+
+    @if (folders.Count == 0)
+    {
+        <EmptyState Icon="globe" Title="No external folders yet">
+            <p>Point this page at a folder of JSON language files. The files stay where they are.</p>
+        </EmptyState>
+    }
+    else
+    {
+        <Table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Folder</th>
+                    <th>Languages</th>
+                    <th>Keys</th>
+                    <th class="nf-cell-actions"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var folder in folders)
+                {
+                    <tr>
+                        <td>@folder.Name</td>
+                        <td class="nf-mono">@folder.Path</td>
+                        <td>@folder.Languages</td>
+                        <td>@folder.Keys</td>
+                        <td class="nf-cell-actions">
+                            <span class="nf-row-actions">
+                                <a class="nf-icon-button" href="@LocalizeRoutes.ExternalFolder(folder.Id)" title="Open" aria-label="Open">
+                                    <Icon Name="external" alt="Open" />
+                                </a>
+                                <button type="button" class="nf-icon-button nf-danger-hover" title="Remove" aria-label="Remove" @onclick="() => RemoveAsync(folder)" disabled="@busy">
+                                    <Icon Name="trash" alt="Remove" />
+                                </button>
+                            </span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </Table>
+    }
+}

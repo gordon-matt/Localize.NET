@@ -45,6 +45,12 @@ builder.Services.BuildMenu(menu =>
         item.Url = "/";
         item.Icon = "home";
         item.MatchAll = true;
+    }).AddCustom(item =>
+    {
+        item.Title = "TinyMCE";
+        item.Url = "/tinymce";
+        item.Icon = "edit";
+        item.MatchAll = true;
     });
     menu.IncludeRegistered();
 });

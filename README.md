@@ -11,7 +11,9 @@ A string is resolved from the request culture, then each parent culture, then th
 | JSON files | 50 | No |
 | Database | 100 | Yes, from the admin |
 
-RESX, JSON, and language packs are read-only. The admin manages database rows only. Registering a database leaves the other sources in place. They keep supplying a string until a row exists for that key and culture.
+RESX, JSON, and language packs are read-only inputs to the catalog. Saving in the string editor writes a database row. Registering a database leaves the other sources in place. They keep supplying a string until a row exists for that key and culture.
+
+External is separate. It edits JSON files in a folder you point at, and those strings are not read by `IStringLocalizer`. Adding the folder copies the current text into `ExternalStrings` so Reset can write it back.
 
 A row is written when someone saves in the editor, imports a file, or resets the scope to its language packs. `TrackMissingKeys` also writes one, for a key that no source had, and stores the key itself as the invariant text. Once that row exists, the stored text is what the localizer returns. Editing the RESX or JSON file has no effect on that key. Delete the row and the file is used again.
 
@@ -91,6 +93,9 @@ Routes:
 
 - `/localize/languages`
 - `/localize/strings/{cultureCode}`
+- `/localize/external`
+- `/localize/external/{folderId}`
+- `/localize/external/{folderId}/{cultureCode}`
 
 ## Multi-tenant scope
 
@@ -166,6 +171,24 @@ Dependo returns every concrete `ILanguagePack`, including one that is not marked
 - `default.json` or `invariant.json` is the invariant culture.
 - A file named `Home.json` in the root of that folder is ignored, so a stray JSON file is not treated as a culture.
 - The admin import accepts a flat dictionary, nested objects, or `{ "cultureCode", "localizedStrings" }`. A culture the file introduces is added switched off.
+
+## External files
+
+A folder of JSON that some other library already loads can be edited without copying those strings into the catalog. The Languages page has an External files button. Enter the folder and give it a name. The path is relative to the content root unless it is a full path. Home on that page returns to Languages.
+
+A file is included when its name or its parent folder is a culture .NET knows, such as `fr`, `fr-FR`, or `zh-Hans`. `fr.json` and `fr/translations.json` are French. `default.json` is the default language. A name .NET does not know, such as `package.json` or `xx.json`, is skipped and left on disk. If none of the JSON files name a known culture, the folder is not added. Nested objects stay nested. A property whose name contains a dot stays one key. The key shown in the editor joins the property names with dots.
+
+The editor lists every key found in any file. A language that has no value for a key shows a blank row. Saving writes that key into the file for that language, creating the file when the folder already uses that pattern for another language. Clearing the text removes the key. File names and folders are left as they are. Saving rewrites that one file as indented JSON. The other files are not rewritten.
+
+Adding the folder copies each value into `ExternalStrings`, and the folder into `ExternalFolders`. That copy is the default. Reset writes it back and deletes culture files that were not in the folder then. A file that already matches the copy is left byte for byte. Removing the folder deletes the copy and leaves the files on disk. The copy is taken once, when the folder is added. A later edit changes the file and leaves the copy alone.
+
+These strings are not part of `IStringLocalizer`, and they are not the `Localize:JsonDirectory` catalog. The folder list is stored per scope, the same way languages are. The files themselves are the ones on disk, shared by every scope that points at them.
+
+The demo registers three folders, and French is missing a few keys so the blank rows are visible:
+
+- `wwwroot/lib/greet` — `en.json`, `fr.json`, `de.json`
+- `wwwroot/lib/shop` — `en/translations.json`, `fr/translations.json`, `de/translations.json`
+- `wwwroot/js/calendar` — `en-US.json`, `fr-FR.json`, `de-DE.json`, with nested objects
 
 ## RESX
 

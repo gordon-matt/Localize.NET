@@ -1,0 +1,10 @@
+{
+  "version": "1.0",
+  "defaultProvider": "jsdelivr",
+  "libraries": [
+    {
+      "library": "tinymce@8.11.0",
+      "destination": "wwwroot/lib/tinymce/"
+    }
+  ]
+}

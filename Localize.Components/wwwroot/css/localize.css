@@ -30,6 +30,34 @@ html[data-theme] .nf-textarea::placeholder {
     opacity: 1;
 }
 
+.nf-search,
+.nf-table-wrap {
+    margin-bottom: 1.25rem;
+}
+
+.nf-icon-button.nf-button-primary {
+    background: var(--nf-accent);
+    border-color: var(--nf-accent);
+    color: var(--nf-accent-text);
+}
+
+.nf-icon-button.nf-button-primary .nf-icon {
+    color: var(--nf-accent-text);
+}
+
+.nf-icon-button.nf-button-primary:hover {
+    background: var(--nf-accent);
+    color: var(--nf-accent-text);
+    filter: brightness(1.07);
+}
+
+.lz-grid-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.25rem;
+    margin-bottom: 0.75rem;
+}
+
 html[data-theme] .nf-input::file-selector-button {
     margin-right: 0.75rem;
     padding: 0.35rem 0.7rem;

@@ -15,7 +15,8 @@ public sealed class LocalizeMenuContributor : INetForgeMenuContributor
     public string DefaultMenu => "Settings";
 
     /// <summary>
-    /// Adds a Languages item at <see cref="LocalizeRoutes.Languages"/>. It stays active on the string editor as well.
+    /// Adds a Languages item at <see cref="LocalizeRoutes.Languages"/>. It stays active on the string editor
+    /// and on the external file pages, which are opened from that page.
     /// </summary>
     /// <param name="group">The menu group that receives the item.</param>
     /// <param name="configure">Adjusts the item after it is built. <see langword="null"/> keeps the title Languages and the globe icon.</param>
@@ -25,7 +26,7 @@ public sealed class LocalizeMenuContributor : INetForgeMenuContributor
         item.Url = LocalizeRoutes.Languages;
         item.Icon = "globe";
         item.MatchAll = true;
-        item.ActivePaths = [LocalizeRoutes.Languages, LocalizeRoutes.Strings];
+        item.ActivePaths = [LocalizeRoutes.Languages, LocalizeRoutes.Strings, LocalizeRoutes.External];
         configure?.Invoke(item);
     });
 }

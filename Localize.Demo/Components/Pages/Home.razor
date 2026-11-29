@@ -6,7 +6,12 @@
 
 <PageHeader Title="@Localizer["Demo/Home.Title"]" Icon="globe" Description="The request culture is used first, then each parent, then the invariant text. Within one culture, a higher priority wins.">
     <Actions>
-        <a class="nf-button nf-button-primary" href="@LocalizeRoutes.Languages">Manage languages</a>
+        <a class="nf-icon-button nf-button-primary" href="@LocalizeRoutes.Languages" title="Manage languages" aria-label="Manage languages">
+            <Icon Name="globe" alt="Manage languages" />
+        </a>
+        <a class="nf-icon-button" href="/tinymce" title="TinyMCE" aria-label="TinyMCE">
+            <Icon Name="edit" alt="TinyMCE" />
+        </a>
     </Actions>
 </PageHeader>
 
@@ -72,7 +77,16 @@
     <li><code>Localization/invariant.json</code> and <code>Localization/fr.json</code>. The folder is <code>JsonDirectory</code>.</li>
     <li><code>Localization/fr-FR.json</code> is a flat dictionary. <code>Localization/fr-FR/Home.json</code> is nested, so it flattens to <code>Demo.Nested.Note</code>.</li>
     <li><code>DemoLanguagePack</code> is the invariant language pack.</li>
+    <li><code>wwwroot/lib/greet</code> is an external folder of <code>en.json</code>, <code>fr.json</code>, and <code>de.json</code>.</li>
+    <li><code>wwwroot/lib/shop</code> keeps one file per culture folder: <code>en/translations.json</code>, <code>fr/translations.json</code>, and <code>de/translations.json</code>.</li>
+    <li><code>wwwroot/js/calendar</code> uses regional names and nested objects: <code>en-US.json</code>, <code>fr-FR.json</code>, and <code>de-DE.json</code>.</li>
+    <li><code>wwwroot/js/tinymce/langs</code> holds TinyMCE language packs. The <a href="/tinymce">TinyMCE</a> page loads the pack for the current culture. French is not in that folder.</li>
 </ul>
+<p>
+    <a href="@LocalizeRoutes.Languages">Languages</a> opens them from External files.
+    French is missing a few keys, so the editor shows blank rows. Saving writes the JSON file.
+    Reset puts back the text from when the demo registered the folder.
+</p>
 <p>
     <a href="@LocalizeRoutes.Strings">Edit the default text</a>
     or <a href="@LocalizeRoutes.StringsFor(Culture)">edit @CultureLabel(Culture)</a>.

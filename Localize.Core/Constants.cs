@@ -26,6 +26,12 @@ public static class Constants
 
         /// <summary>The entity-field table. The value is <c>LocalizableProperties</c>.</summary>
         public const string LocalizableProperties = "LocalizableProperties";
+
+        /// <summary>Folders the external editor writes. The value is <c>ExternalFolders</c>.</summary>
+        public const string ExternalFolders = "ExternalFolders";
+
+        /// <summary>The original text of an external folder, taken when the folder was added. The value is <c>ExternalStrings</c>.</summary>
+        public const string ExternalStrings = "ExternalStrings";
     }
 
     /// <summary>Column lengths used by the entity maps.</summary>
@@ -53,6 +59,18 @@ public static class Constants
 
         /// <summary>The longest property name. The value is 128.</summary>
         public const int Property = 128;
+
+        /// <summary>The longest external folder path. The value is 1024.</summary>
+        public const int Path = 1024;
+
+        /// <summary>The longest path of a file inside an external folder. The value is 500.</summary>
+        public const int RelativePath = 500;
+
+        /// <summary>The longest JSON path of an external key. The value is 2000.</summary>
+        public const int KeyPath = 2000;
+
+        /// <summary>The length of a lowercase SHA-256 hex fingerprint. The value is 64.</summary>
+        public const int Fingerprint = 64;
     }
 
     /// <summary>The provider names a context factory reports. Each value matches the constant below.</summary>

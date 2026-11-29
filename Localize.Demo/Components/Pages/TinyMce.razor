@@ -1,0 +1,34 @@
+@page "/tinymce"
+
+<PageTitle>TinyMCE</PageTitle>
+
+<PageHeader Title="TinyMCE" Icon="edit" Description="The editor asks for the language pack that matches the culture selected in Localize.">
+    <Actions>
+        <a class="nf-icon-button" href="/" title="Home" aria-label="Home">
+            <Icon Name="home" alt="Home" />
+        </a>
+    </Actions>
+</PageHeader>
+
+<LanguageSwitcher />
+
+<p>@Summary</p>
+@if (PackExists)
+{
+    <p class="nf-hint">Loading <code>@PackUrl</code>.</p>
+}
+else if (PackUrl is not null)
+{
+    <p class="nf-hint">There is no <code>@PackUrl</code>. TinyMCE requests it anyway and keeps English when the file is missing.</p>
+}
+else
+{
+    <p class="nf-hint">English is built into TinyMCE, so no language pack is loaded.</p>
+}
+
+@if (scriptError is not null)
+{
+    <p class="nf-validation">@scriptError</p>
+}
+
+<div id="tinymce-host"></div>

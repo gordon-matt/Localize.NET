@@ -1,6 +1,6 @@
 namespace Localize.Data;
 
-/// <summary>The languages, UI strings, and translated entity fields.</summary>
+/// <summary>The languages, UI strings, translated entity fields, and external JSON folders.</summary>
 public abstract class LocalizeDbContextBase(DbContextOptions options) : DbContext(options)
 {
     /// <summary>Languages, one row per scope and culture.</summary>
@@ -11,6 +11,12 @@ public abstract class LocalizeDbContextBase(DbContextOptions options) : DbContex
 
     /// <summary>Translated entity fields. The invariant text stays on the entity.</summary>
     public DbSet<LocalizableProperty> LocalizableProperties => Set<LocalizableProperty>();
+
+    /// <summary>JSON folders edited in place. The original text is in <see cref="ExternalStrings"/>.</summary>
+    public DbSet<ExternalFolder> ExternalFolders => Set<ExternalFolder>();
+
+    /// <summary>Original text copied from an external folder when it was added. Reset writes these values back to the files.</summary>
+    public DbSet<ExternalString> ExternalStrings => Set<ExternalString>();
 
     /// <summary>
     /// Whether the provider can hold the tables in <see cref="Constants.Schema"/>. Providers where a

@@ -2,6 +2,7 @@ global using System.Globalization;
 global using Heroicsoft.NetForge.Components.Dialogs;
 global using Heroicsoft.NetForge.Components.Toasts;
 global using Heroicsoft.NetForge.Results;
+global using Localize.External;
 global using Localize.Languages;
 global using Localize.Models;
 global using Localize.Strings;

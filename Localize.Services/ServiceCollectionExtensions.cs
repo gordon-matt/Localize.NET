@@ -14,6 +14,9 @@ namespace Localize;
 /// <summary>Registers the string catalog, the localizer, and the storage services once a database factory exists.</summary>
 public static class ServiceCollectionExtensions
 {
+    static ServiceCollectionExtensions() =>
+        LanguagePackServiceCollectionExtensions.RegisterCatalog = static (services, configure) => services.AddLocalize(configure);
+
     extension(IServiceCollection services)
     {
         /// <summary>
@@ -29,6 +32,8 @@ public static class ServiceCollectionExtensions
         /// <remarks>
         /// A database factory that is already registered gets the language and string services now.
         /// One registered later is attached by that provider. Calling this twice does not register the catalog again.
+        /// A library calls <c>AddLocalize(isLibrary: true)</c>, which leaves this localizer in place.
+        /// <c>AddLocalize(isLibrary: false)</c> is this method.
         /// </remarks>
         public IServiceCollection AddLocalize(Action<LocalizeOptions>? configure = null)
         {
@@ -151,9 +156,9 @@ public static class ServiceCollectionExtensions
         services.AddHostedService<LocalizeDatabaseInitializer>();
     }
 
-    private static void AddRepository<TEntity>(IServiceCollection services)
-        where TEntity : class, IEntity => services.Replace(ServiceDescriptor.Singleton<IRepository<TEntity>>(static provider =>
-                                                   new EntityFrameworkRepository<TEntity>(provider.GetRequiredService<ILocalizeDbContextFactory>())));
+    private static void AddRepository<TEntity>(IServiceCollection services) where TEntity : class, IEntity =>
+        services.Replace(ServiceDescriptor.Singleton<IRepository<TEntity>>(static provider =>
+            new EntityFrameworkRepository<TEntity>(provider.GetRequiredService<ILocalizeDbContextFactory>())));
 
     private sealed class LocalizeCoreMarker;
 

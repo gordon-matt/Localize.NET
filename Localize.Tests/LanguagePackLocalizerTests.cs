@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Options;
 
 namespace Localize.Tests;
 
@@ -43,15 +44,30 @@ public class LanguagePackLocalizerTests
     }
 
     [Fact]
-    public void AddLanguagePackLocalizer_leaves_a_host_localizer_in_place()
+    public void AddLocalize_isLibrary_leaves_a_host_localizer_in_place()
     {
         var services = new ServiceCollection();
         services.AddSingleton<IStringLocalizer>(new MissingLocalizer());
-        services.AddLanguagePackLocalizer();
+        services.AddLocalize(isLibrary: true);
 
         using var provider = services.BuildServiceProvider();
 
         Assert.IsType<MissingLocalizer>(provider.GetRequiredService<IStringLocalizer>());
+        Assert.DoesNotContain(services, descriptor => descriptor.ServiceType == typeof(ILocalizationCatalog));
+    }
+
+    [Fact]
+    public void AddLocalize_isLibrary_false_registers_the_catalog()
+    {
+        var services = new ServiceCollection();
+        services.AddSingleton<IStringLocalizer>(new MissingLocalizer());
+        services.AddLocalize(isLibrary: false, options => options.JsonDirectory = "Strings");
+
+        using var provider = services.BuildServiceProvider();
+
+        Assert.Equal("Strings", provider.GetRequiredService<IOptions<LocalizeOptions>>().Value.JsonDirectory);
+        Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(ILocalizationCatalog));
+        Assert.DoesNotContain(services, descriptor => descriptor.ImplementationInstance is MissingLocalizer);
     }
 
     private sealed class FrenchInboxPack : ILanguagePack

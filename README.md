@@ -42,12 +42,12 @@ builder.Services.AddLocalize(options =>
 builder.Services.AddLocalizeSqlite(); // or AddLocalizeSqlServer / AddLocalizeNpgsql / AddLocalizeMySql
 ```
 
-`AddLocalize` replaces `IStringLocalizer`. Call it and the database method in either order. JSON, RESX, and language packs still resolve when no database is registered. `ILanguageService` and the editor need one. Migrations run on startup (`AutoMigrate`) and, for the global scope, `DefaultCulture` (en-US) is inserted as an enabled language. Library packs are picked up without the host naming each class. How they are found depends on whether the host uses Dependo. See [Finding library packs](#finding-library-packs).
+`AddLocalize()` and `AddLocalize(isLibrary: false)` register the host catalog and replace `IStringLocalizer`. Call either one and the database method in either order. JSON, RESX, and language packs still resolve when no database is registered. `ILanguageService` and the editor need one. Migrations run on startup (`AutoMigrate`) and, for the global scope, `DefaultCulture` (en-US) is inserted as an enabled language. Library packs are picked up without the host naming each class. How they are found depends on whether the host uses Dependo. See [Finding library packs](#finding-library-packs).
 
-Inside a library, mark the invariant pack and register the pack localizer. `AddLanguagePackLocalizer` does nothing when the host already has a localizer. `AddLocalize` replaces it with the catalog localizer, which still reads this pack. Either localizer returns the invariant text from the indexer, so a host that never calls `AddLocalize` still sees English.
+Inside a library, mark the invariant pack and call `AddLocalize(isLibrary: true)`. That call leaves a localizer the host already registered. The catalog localizer still reads this pack. Either localizer returns the invariant text from the indexer, so a host that never registers the catalog still sees English.
 
 ```csharp
-services.AddLanguagePackLocalizer();
+services.AddLocalize(isLibrary: true);
 
 [LocalizePack]
 public sealed class MessagingLanguagePack : ILanguagePack
@@ -142,7 +142,7 @@ internal static class MessagingLocalization
 
 ## Finding library packs
 
-A library marks its invariant pack with `[LocalizePack]` and calls `AddLanguagePackLocalizer` from its own registration. That call is skipped when the host already has an `IStringLocalizer`. `AddLocalize` replaces it with the catalog localizer. Either one returns the invariant text from `T["Key"]`, so a host that never calls `AddLocalize` still sees English. `DiscoverLibraryPacks` turns discovery off and leaves only packs the host registered itself.
+A library marks its invariant pack with `[LocalizePack]` and calls `AddLocalize(isLibrary: true)` from its own registration. That call leaves an `IStringLocalizer` the host already registered. `AddLocalize()` and `AddLocalize(isLibrary: false)` replace it with the catalog localizer. Either one returns the invariant text from `T["Key"]`, so a host that never registers the catalog still sees English. `DiscoverLibraryPacks` turns discovery off and leaves only packs the host registered itself.
 
 The library class is the same for both hosts. It needs a public parameterless constructor. A pack that needs services calls `LocalizePacks.Add` from a module initializer instead.
 

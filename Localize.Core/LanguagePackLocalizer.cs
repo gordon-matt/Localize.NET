@@ -3,8 +3,8 @@ using Microsoft.Extensions.Localization;
 namespace Localize;
 
 /// <summary>
-/// Serves <see cref="ILanguagePack"/> text when the host has not called <c>AddLocalize</c>.
-/// <c>AddLocalize</c> replaces this with <c>LocalizeStringLocalizer</c>, which reads the same packs
+/// Serves <see cref="ILanguagePack"/> text for a library that called <c>AddLocalize(isLibrary: true)</c>.
+/// <c>AddLocalize()</c> replaces this with the catalog localizer, which reads the same packs
 /// and then JSON, RESX, and the database.
 /// </summary>
 public sealed class LanguagePackLocalizer : IStringLocalizer
@@ -55,19 +55,6 @@ public sealed class LanguagePackLocalizer : IStringLocalizer
         return merged.Select(pair => new LocalizedString(pair.Key, pair.Value, resourceNotFound: false));
     }
 
-    private LocalizedString Find(string name)
-    {
-        if (string.IsNullOrEmpty(name))
-        {
-            return new LocalizedString(name ?? "", name ?? "", resourceNotFound: true);
-        }
-
-        string? value = LanguagePackLookup.Find(packs, CultureInfo.CurrentUICulture.Name, name);
-        return value is null
-            ? new LocalizedString(name, name, resourceNotFound: true)
-            : new LocalizedString(name, value, resourceNotFound: false);
-    }
-
     internal static LocalizedString Format(LocalizedString found, object[] arguments)
     {
         if (found.ResourceNotFound || arguments is not { Length: > 0 })
@@ -84,6 +71,19 @@ public sealed class LanguagePackLocalizer : IStringLocalizer
         {
             return found;
         }
+    }
+
+    private LocalizedString Find(string name)
+    {
+        if (string.IsNullOrEmpty(name))
+        {
+            return new LocalizedString(name ?? "", name ?? "", resourceNotFound: true);
+        }
+
+        string? value = LanguagePackLookup.Find(packs, CultureInfo.CurrentUICulture.Name, name);
+        return value is null
+            ? new LocalizedString(name, name, resourceNotFound: true)
+            : new LocalizedString(name, value, resourceNotFound: false);
     }
 }
 

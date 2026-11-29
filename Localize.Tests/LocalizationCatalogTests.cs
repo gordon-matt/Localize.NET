@@ -1,4 +1,3 @@
-using Localize.Sources;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
 
@@ -71,6 +70,6 @@ public class LocalizationCatalogTests
         public IReadOnlyDictionary<string, string> GetAll(string scopeId, string cultureCode) =>
             values.TryGetValue(cultureCode, out var entries)
                 ? entries
-                : new Dictionary<string, string>();
+                : [];
     }
 }

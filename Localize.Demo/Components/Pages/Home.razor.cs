@@ -1,5 +1,4 @@
 using System.Globalization;
-using Localize;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;

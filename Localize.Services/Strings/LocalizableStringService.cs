@@ -267,9 +267,10 @@ public sealed class LocalizableStringService(
 
     private List<LocalizableString> ReadPacks(string current)
     {
+        LibraryPackDiscovery.Discover(options.Value.DiscoverLibraryPacks);
         var rows = new Dictionary<(string Culture, string Key), string>();
         using var scope = scopes.CreateScope();
-        foreach (var pack in scope.ServiceProvider.GetServices<ILanguagePack>())
+        foreach (var pack in LanguagePackReader.All(scope.ServiceProvider))
         {
             if (pack.LocalizedStrings is null)
             {

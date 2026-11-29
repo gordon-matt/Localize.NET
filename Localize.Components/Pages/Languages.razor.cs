@@ -34,6 +34,7 @@ public partial class Languages
 
     // Display name last copied from the culture. A name that still matches it is replaced when the culture changes.
     private string? suggestedName;
+
     private string? importCulture;
     private string? loadError;
     private string? error;

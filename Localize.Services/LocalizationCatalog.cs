@@ -6,6 +6,7 @@ namespace Localize;
 /// <remarks>
 /// Each dictionary is kept for <see cref="LocalizeOptions.CacheMinutes"/>, and at least one minute.
 /// <see cref="ILocalizationCache.Invalidate"/> changes the cache key, so the next read rebuilds.
+/// A library pack registered after startup changes <c>LocalizePacks.Version</c>, which is part of the same key.
 /// </remarks>
 public sealed class LocalizationCatalog(
     IMemoryCache memory,
@@ -18,9 +19,10 @@ public sealed class LocalizationCatalog(
     /// <inheritdoc/>
     public IReadOnlyDictionary<string, string> GetCulture(string? scopeId, string? cultureCode)
     {
+        EnsureLibraryPacks();
         string scope = CultureCodes.NormalizeScope(scopeId);
         string culture = CultureCodes.Normalize(cultureCode);
-        string key = $"{cache.Version}|{scope}|exact|{culture}";
+        string key = $"{cache.Version}|{LocalizePacks.Version}|{scope}|exact|{culture}";
 
         return memory.GetOrCreate(key, entry =>
         {
@@ -56,9 +58,10 @@ public sealed class LocalizationCatalog(
     /// <inheritdoc/>
     public IReadOnlyDictionary<string, string> GetAll(string? scopeId, string? cultureCode, bool includeParents)
     {
+        EnsureLibraryPacks();
         string scope = CultureCodes.NormalizeScope(scopeId);
         string culture = CultureCodes.Normalize(cultureCode);
-        string key = $"{cache.Version}|{scope}|{culture}|{(includeParents ? 1 : 0)}";
+        string key = $"{cache.Version}|{LocalizePacks.Version}|{scope}|{culture}|{(includeParents ? 1 : 0)}";
 
         return memory.GetOrCreate(key, entry =>
         {
@@ -66,6 +69,9 @@ public sealed class LocalizationCatalog(
             return Merge(scope, culture, includeParents);
         }) ?? Empty;
     }
+
+    private void EnsureLibraryPacks() =>
+        LibraryPackDiscovery.Discover(options.Value.DiscoverLibraryPacks);
 
     private Dictionary<string, string> Merge(string scope, string culture, bool includeParents)
     {

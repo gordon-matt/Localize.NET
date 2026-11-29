@@ -1,6 +1,4 @@
 global using System.Globalization;
-global using Ardalis.Result;
-global using Localize;
 global using Heroicsoft.NetForge.Components.Dialogs;
 global using Heroicsoft.NetForge.Components.Toasts;
 global using Heroicsoft.NetForge.Results;

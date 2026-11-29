@@ -29,7 +29,6 @@ public partial class Strings
     [Inject]
     public DialogService Dialogs { get; set; } = default!;
 
-    private IReadOnlyList<ComparativeString> rows = [];
     private ComparativeString? selected;
     private string? draft;
     private string? search;
@@ -55,13 +54,16 @@ public partial class Strings
 
     private string ExportHref => $"{LocalizeRoutes.Export}/{(IsInvariant ? "invariant" : CultureCodes.Normalize(CultureCode))}";
 
-    private IReadOnlyList<ComparativeString> filtered =>
+    private IReadOnlyList<ComparativeString> filtered
+    {
+        get =>
         string.IsNullOrWhiteSpace(search)
-            ? rows
-            : rows.Where(row =>
+            ? field
+            : field.Where(row =>
                 row.Key.Contains(search, StringComparison.OrdinalIgnoreCase)
                 || (row.InvariantValue?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false)
-                || (row.LocalizedValue?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false)).ToArray();
+                || (row.LocalizedValue?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false)).ToArray(); set;
+    } = [];
 
     private IEnumerable<ComparativeString> pageRows =>
         filtered.Skip((pageNumber - 1) * pageSize).Take(pageSize);
@@ -100,12 +102,12 @@ public partial class Strings
         if (!listed.IsSuccess)
         {
             loadError = listed.GetDisplayMessage();
-            rows = [];
+            filtered = [];
             return;
         }
 
         loadError = null;
-        rows = listed.Value;
+        filtered = listed.Value;
     }
 
     private void Edit(ComparativeString row)

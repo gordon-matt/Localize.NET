@@ -1,8 +1,7 @@
 using Heroicsoft.NetForge.Abstractions.Auth;
-using Localize;
 using Heroicsoft.NetForge.Components;
 using Heroicsoft.NetForge.Components.Layout;
-using Heroicsoft.NetForge.Components.Navigation;
+using Localize;
 using Localize.Components;
 using Localize.Components.Pages;
 using Localize.Data.Sqlite;
@@ -27,7 +26,6 @@ builder.Services.AddLocalizeComponents();
 
 builder.Services.ConfigureNetForgeToastSounds(sounds => sounds.EnableSounds = true);
 builder.Services.AddSingleton<IAuthProviderService, DemoAuth>();
-builder.Services.AddSingleton<ILanguagePack, DemoLanguagePack>();
 builder.Services.AddHostedService<DemoSampleSeeder>();
 
 builder.Services.Configure<ForgeShellOptions>(shell =>

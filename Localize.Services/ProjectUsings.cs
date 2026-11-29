@@ -1,7 +1,6 @@
 global using System.Collections.Concurrent;
 global using System.Globalization;
 global using Ardalis.Result;
-global using Localize;
 global using Extenso.Data.Entity;
 global using Heroicsoft.NetForge.Results;
 global using Localize.Data;

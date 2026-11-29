@@ -1,7 +1,10 @@
 namespace Localize.Sources;
 
-/// <summary>Reads <see cref="ILanguagePack"/> registrations. A new scope is created per load so transient packs work.</summary>
-public sealed class LanguagePackSource(IServiceScopeFactory scopes) : ILocalizationSource
+/// <summary>
+/// Reads <see cref="ILanguagePack"/> registrations and packs discovered from referenced libraries.
+/// A new scope is created per load so transient packs work.
+/// </summary>
+public sealed class LanguagePackSource(IServiceScopeFactory scopes, IOptions<LocalizeOptions> options) : ILocalizationSource
 {
     /// <summary>The source name. The value is <c>LanguagePack</c>.</summary>
     public string Name => "LanguagePack";
@@ -15,10 +18,11 @@ public sealed class LanguagePackSource(IServiceScopeFactory scopes) : ILocalizat
     /// <returns>The merged pack text for that culture.</returns>
     public IReadOnlyDictionary<string, string> GetAll(string scopeId, string cultureCode)
     {
+        LibraryPackDiscovery.Discover(options.Value.DiscoverLibraryPacks);
         var merged = new Dictionary<string, string>(StringComparer.Ordinal);
 
         using var scope = scopes.CreateScope();
-        foreach (var pack in scope.ServiceProvider.GetServices<ILanguagePack>())
+        foreach (var pack in LanguagePackReader.All(scope.ServiceProvider))
         {
             if (pack.LocalizedStrings is null)
             {

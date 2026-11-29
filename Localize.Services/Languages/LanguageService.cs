@@ -27,12 +27,9 @@ public sealed class LanguageService(
     public async Task<Result<IReadOnlyList<LanguageModel>>> ListEnabledAsync(CancellationToken cancellationToken = default)
     {
         var listed = await ListAsync(cancellationToken);
-        if (!listed.IsSuccess)
-        {
-            return listed;
-        }
-
-        return Result<IReadOnlyList<LanguageModel>>.Success(listed.Value.Where(language => language.IsEnabled).ToArray());
+        return !listed.IsSuccess
+            ? listed
+            : Result<IReadOnlyList<LanguageModel>>.Success(listed.Value.Where(language => language.IsEnabled).ToArray());
     }
 
     /// <inheritdoc/>
@@ -135,18 +132,15 @@ public sealed class LanguageService(
             CancellationToken = cancellationToken,
         });
 
-        if (existing is not null)
-        {
-            return Result<LanguageModel>.Success(ToModel(existing));
-        }
-
-        return await SaveAsync(new LanguageForm
-        {
-            Name = CultureCodes.DisplayName(culture),
-            CultureCode = culture,
-            IsRightToLeft = CultureCodes.IsRightToLeft(culture),
-            IsEnabled = true,
-        }, cancellationToken);
+        return existing is not null
+            ? Result<LanguageModel>.Success(ToModel(existing))
+            : await SaveAsync(new LanguageForm
+            {
+                Name = CultureCodes.DisplayName(culture),
+                CultureCode = culture,
+                IsRightToLeft = CultureCodes.IsRightToLeft(culture),
+                IsEnabled = true,
+            }, cancellationToken);
     }
 
     private async Task<Result<Language>> FindInScopeAsync(int id, CancellationToken cancellationToken)
@@ -172,27 +166,15 @@ public sealed class LanguageService(
             return Result.Invalid(new ValidationError(nameof(form.CultureCode), "Choose a culture."));
         }
 
-        if (creating && !CultureCodes.IsKnown(form.CultureCode))
-        {
-            return Result.Invalid(new ValidationError(nameof(form.CultureCode), "That is not a known culture code."));
-        }
-
-        if (creating && CultureCodes.Normalize(form.CultureCode).Length > Constants.MaxLengths.CultureCode)
-        {
-            return Result.Invalid(new ValidationError(nameof(form.CultureCode), "That culture code is too long."));
-        }
-
-        if (string.IsNullOrWhiteSpace(form.Name))
-        {
-            return Result.Invalid(new ValidationError(nameof(form.Name), "Give the language a name."));
-        }
-
-        if (form.Name.Trim().Length > Constants.MaxLengths.Name)
-        {
-            return Result.Invalid(new ValidationError(nameof(form.Name), "That name is too long."));
-        }
-
-        return Result.Success();
+        return creating && !CultureCodes.IsKnown(form.CultureCode)
+            ? Result.Invalid(new ValidationError(nameof(form.CultureCode), "That is not a known culture code."))
+            : creating && CultureCodes.Normalize(form.CultureCode).Length > Constants.MaxLengths.CultureCode
+            ? Result.Invalid(new ValidationError(nameof(form.CultureCode), "That culture code is too long."))
+            : string.IsNullOrWhiteSpace(form.Name)
+            ? Result.Invalid(new ValidationError(nameof(form.Name), "Give the language a name."))
+            : form.Name.Trim().Length > Constants.MaxLengths.Name
+            ? Result.Invalid(new ValidationError(nameof(form.Name), "That name is too long."))
+            : Result.Success();
     }
 
     private static LanguageModel ToModel(Language language) => new(

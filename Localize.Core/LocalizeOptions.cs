@@ -62,4 +62,11 @@ public sealed class LocalizeOptions
     /// Leave this off to let a file introduce new keys.
     /// </summary>
     public bool ImportOnlyKnownKeys { get; set; }
+
+    /// <summary>
+    /// Reads <see cref="LocalizePackAttribute"/> packs. A host that uses Dependo supplies them from
+    /// <c>DependoCatalog</c>. Any other host reads the assemblies that are already loaded.
+    /// Set this to <see langword="false"/> to keep only packs the host registers itself.
+    /// </summary>
+    public bool DiscoverLibraryPacks { get; set; } = true;
 }

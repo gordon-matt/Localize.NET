@@ -51,16 +51,10 @@ public class CultureCodesTests
     [InlineData("zh-CN", "zh")]
     [InlineData("", null)]
     [InlineData(null, null)]
-    public void RootNeutral_Culture_ReturnsItsLanguage(string? code, string? expected)
-    {
-        Assert.Equal(expected, CultureCodes.RootNeutral(code));
-    }
+    public void RootNeutral_Culture_ReturnsItsLanguage(string? code, string? expected) => Assert.Equal(expected, CultureCodes.RootNeutral(code));
 
     [Fact]
-    public void SpecificCulturesOf_UnknownCode_IsEmpty()
-    {
-        Assert.Empty(CultureCodes.SpecificCulturesOf("not-a-culture-at-all"));
-    }
+    public void SpecificCulturesOf_UnknownCode_IsEmpty() => Assert.Empty(CultureCodes.SpecificCulturesOf("not-a-culture-at-all"));
 
     [Fact]
     public void Fallback_without_parents_is_the_culture_and_invariant()

@@ -1,7 +1,6 @@
 using Localize.Languages;
 using Localize.Models;
 using Localize.Strings;
-using Microsoft.Extensions.Hosting;
 
 namespace Localize.Demo;
 

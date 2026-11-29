@@ -1,8 +1,5 @@
 using System.Text;
 using System.Text.Json;
-using Localize.Languages;
-using Localize.Strings;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using HttpResult = Microsoft.AspNetCore.Http.IResult;
 
@@ -94,16 +91,10 @@ public static class LocalizeEndpointExtensions
         return Results.File(body, "application/json", fileName);
     }
 
-    private static string LocalReturn(string? returnUrl)
-    {
-        if (string.IsNullOrEmpty(returnUrl)
+    private static string LocalReturn(string? returnUrl) => string.IsNullOrEmpty(returnUrl)
             || !returnUrl.StartsWith('/')
             || returnUrl.StartsWith("//", StringComparison.Ordinal)
-            || returnUrl.Contains('\\', StringComparison.Ordinal))
-        {
-            return "/";
-        }
-
-        return returnUrl;
-    }
+            || returnUrl.Contains('\\', StringComparison.Ordinal)
+            ? "/"
+            : returnUrl;
 }

@@ -58,6 +58,33 @@ public class LocalizationServiceTests
     }
 
     [Fact]
+    public async Task A_referenced_library_pack_is_edited_from_the_host()
+    {
+        await using var database = new TestDatabase();
+        using var scope = database.Services.CreateScope();
+        var localizer = scope.ServiceProvider.GetRequiredService<IStringLocalizer>();
+        var strings = scope.ServiceProvider.GetRequiredService<ILocalizableStringService>();
+
+        Assert.Equal("Inbox", localizer["Library/Inbox.Title"].Value);
+        Assert.Equal("Internal", localizer["Library/Internal.Title"].Value);
+
+        var listed = await strings.ListComparativeAsync(null, "Library/Inbox.Title");
+        Assert.True(listed.IsSuccess);
+        var row = Assert.Single(listed.Value, item => item.Key == "Library/Inbox.Title");
+        Assert.Equal("Inbox", row.InvariantValue);
+        Assert.False(row.IsStored);
+
+        var saved = await strings.SaveAsync(null, "Library/Inbox.Title", "Messages");
+        Assert.True(saved.IsSuccess);
+        Assert.Equal("Messages", localizer["Library/Inbox.Title"].Value);
+
+        var reset = await strings.ResetToPacksAsync();
+        Assert.True(reset.IsSuccess);
+        Assert.True(reset.Value > 0);
+        Assert.Equal("Inbox", localizer["Library/Inbox.Title"].Value);
+    }
+
+    [Fact]
     public async Task Editor_lists_pack_keys_and_marks_a_saved_override()
     {
         await using var database = new TestDatabase();
@@ -160,7 +187,10 @@ public class LocalizationServiceTests
     {
         private readonly CultureInfo previous = CultureInfo.CurrentUICulture;
 
-        public CultureSwitch(string culture) => CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
+        public CultureSwitch(string culture)
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
+        }
 
         public void Dispose() => CultureInfo.CurrentUICulture = previous;
     }

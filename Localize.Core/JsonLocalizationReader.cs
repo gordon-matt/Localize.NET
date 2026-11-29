@@ -80,17 +80,9 @@ public static class JsonLocalizationReader
         string? directory = Path.GetDirectoryName(path);
         string parent = string.IsNullOrEmpty(directory) ? "" : Path.GetFileName(directory);
 
-        if (TryCultureToken(parent, out string parentCulture))
-        {
-            return parentCulture;
-        }
-
-        if (TryCultureToken(file, out string fileCulture))
-        {
-            return fileCulture;
-        }
-
-        return null;
+        return TryCultureToken(parent, out string parentCulture)
+            ? parentCulture
+            : TryCultureToken(file, out string fileCulture) ? fileCulture : null;
     }
 
     /// <summary>
@@ -120,11 +112,14 @@ public static class JsonLocalizationReader
                     }
 
                     break;
+
                 case JsonValueKind.String:
                     result[key] = property.Value.GetString() ?? "";
                     break;
+
                 case JsonValueKind.Null:
                     break;
+
                 default:
                     result[key] = property.Value.ToString();
                     break;
@@ -134,20 +129,9 @@ public static class JsonLocalizationReader
         return result;
     }
 
-    private static string? ReadCulture(JsonElement root)
-    {
-        if (TryGet(root, "CultureCode", out var culture) && culture.ValueKind == JsonValueKind.String)
-        {
-            return culture.GetString();
-        }
-
-        if (TryGet(root, "culture", out var alt) && alt.ValueKind == JsonValueKind.String)
-        {
-            return alt.GetString();
-        }
-
-        return null;
-    }
+    private static string? ReadCulture(JsonElement root) => TryGet(root, "CultureCode", out var culture) && culture.ValueKind == JsonValueKind.String
+            ? culture.GetString()
+            : TryGet(root, "culture", out var alt) && alt.ValueKind == JsonValueKind.String ? alt.GetString() : null;
 
     private static bool TryGet(JsonElement element, string name, out JsonElement value)
     {

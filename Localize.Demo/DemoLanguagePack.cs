@@ -1,5 +1,7 @@
 namespace Localize.Demo;
 
+/// <summary>Strings shipped with the demo. The host discovers this pack. It is not registered by hand.</summary>
+[LocalizePack]
 public sealed class DemoLanguagePack : ILanguagePack
 {
     public string? CultureCode => null;

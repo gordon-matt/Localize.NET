@@ -44,12 +44,7 @@ public static class LocalizeAccess
         if (!string.IsNullOrWhiteSpace(options.ManagePolicy))
         {
             var authorization = services.GetService<IAuthorizationService>();
-            if (authorization is null)
-            {
-                return false;
-            }
-
-            return (await authorization.AuthorizeAsync(user, options.ManagePolicy)).Succeeded;
+            return authorization is not null && (await authorization.AuthorizeAsync(user, options.ManagePolicy)).Succeeded;
         }
 
         return user.Identity?.IsAuthenticated == true;

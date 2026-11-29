@@ -1,12 +1,10 @@
 using System.Reflection;
 using System.Resources;
-using Localize.Data;
 using Localize.Hosting;
 using Localize.Languages;
 using Localize.Properties;
 using Localize.Scope;
 using Localize.Strings;
-using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Localization;
@@ -93,13 +91,10 @@ public static class ServiceCollectionExtensions
             where TResource : class
         {
             var property = typeof(TResource).GetProperty("ResourceManager", BindingFlags.Public | BindingFlags.Static);
-            if (property?.GetValue(null) is not ResourceManager manager)
-            {
-                throw new InvalidOperationException(
-                    $"{typeof(TResource).FullName} does not expose a public static ResourceManager.");
-            }
-
-            return services.AddLocalizeResx(manager);
+            return property?.GetValue(null) is not ResourceManager manager
+                ? throw new InvalidOperationException(
+                    $"{typeof(TResource).FullName} does not expose a public static ResourceManager.")
+                : services.AddLocalizeResx(manager);
         }
     }
 
@@ -157,11 +152,8 @@ public static class ServiceCollectionExtensions
     }
 
     private static void AddRepository<TEntity>(IServiceCollection services)
-        where TEntity : class, IEntity
-    {
-        services.Replace(ServiceDescriptor.Singleton<IRepository<TEntity>>(static provider =>
-            new EntityFrameworkRepository<TEntity>(provider.GetRequiredService<ILocalizeDbContextFactory>())));
-    }
+        where TEntity : class, IEntity => services.Replace(ServiceDescriptor.Singleton<IRepository<TEntity>>(static provider =>
+                                                   new EntityFrameworkRepository<TEntity>(provider.GetRequiredService<ILocalizeDbContextFactory>())));
 
     private sealed class LocalizeCoreMarker;
 

@@ -19,18 +19,15 @@ public sealed class LocalizeMenuContributor : INetForgeMenuContributor
     /// </summary>
     /// <param name="group">The menu group that receives the item.</param>
     /// <param name="configure">Adjusts the item after it is built. <see langword="null"/> keeps the title Languages and the globe icon.</param>
-    public void Contribute(INetForgeMenuGroupBuilder group, Action<NetForgeMenuItemOptions>? configure)
+    public void Contribute(INetForgeMenuGroupBuilder group, Action<NetForgeMenuItemOptions>? configure) => group.AddCustom(item =>
     {
-        group.AddCustom(item =>
-        {
-            item.Title = "Languages";
-            item.Url = LocalizeRoutes.Languages;
-            item.Icon = "globe";
-            item.MatchAll = true;
-            item.ActivePaths = [LocalizeRoutes.Languages, LocalizeRoutes.Strings];
-            configure?.Invoke(item);
-        });
-    }
+        item.Title = "Languages";
+        item.Url = LocalizeRoutes.Languages;
+        item.Icon = "globe";
+        item.MatchAll = true;
+        item.ActivePaths = [LocalizeRoutes.Languages, LocalizeRoutes.Strings];
+        configure?.Invoke(item);
+    });
 }
 
 /// <summary>Places the Localize contributor on a menu group.</summary>

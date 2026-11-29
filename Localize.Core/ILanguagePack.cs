@@ -1,7 +1,9 @@
 namespace Localize;
 
 /// <summary>
-/// Default strings shipped with the application. Register every pack in dependency injection.
+/// Default strings shipped with the application or with a referenced library.
+/// Register the pack in dependency injection, mark the class with <see cref="LocalizePackAttribute"/>,
+/// or pass it to <see cref="LocalizePacks.Add(ILanguagePack)"/>.
 /// Leave <see cref="CultureCode"/> null for the invariant culture.
 /// </summary>
 public interface ILanguagePack

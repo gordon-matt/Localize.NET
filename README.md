@@ -31,11 +31,9 @@ The invariant culture is stored as an empty culture code. A missing translation 
 
 ## Add it to a site
 
-The localizer and the admin are separate packages. A class library or another Razor class library references `Localize.Core` when it ships an `ILanguagePack` or a display-name attribute, and injects `IStringLocalizer` from `Microsoft.Extensions.Localization`. It does not reference `Localize.Components`. The host registers the pack and is the only project that takes the admin.
+The localizer and the admin are separate packages. A class library or another Razor class library references `Localize.Core` when it ships an `ILanguagePack` or a display-name attribute, and injects `IStringLocalizer` from `Microsoft.Extensions.Localization`. It does not reference `Localize.Components`. The host is the only project that takes the admin. The editor manages the host's strings and the strings from referenced libraries. A saved row overrides the library text.
 
 ```csharp
-builder.Services.AddSingleton<ILanguagePack, OtherLibrary.LanguagePackInvariant>();
-
 builder.Services.AddLocalize(options =>
 {
     options.JsonDirectory = "Localization";
@@ -44,16 +42,31 @@ builder.Services.AddLocalize(options =>
 builder.Services.AddLocalizeSqlite(); // or AddLocalizeSqlServer / AddLocalizeNpgsql / AddLocalizeMySql
 ```
 
-`AddLocalize` replaces `IStringLocalizer`. Call it and the database method in either order. JSON, RESX, and language packs still resolve when no database is registered. `ILanguageService` and the editor need one. Migrations run on startup (`AutoMigrate`) and, for the global scope, `DefaultCulture` (en-US) is inserted as an enabled language.
+`AddLocalize` replaces `IStringLocalizer`. Call it and the database method in either order. JSON, RESX, and language packs still resolve when no database is registered. `ILanguageService` and the editor need one. Migrations run on startup (`AutoMigrate`) and, for the global scope, `DefaultCulture` (en-US) is inserted as an enabled language. Library packs are picked up without the host naming each class. How they are found depends on whether the host uses Dependo. See [Finding library packs](#finding-library-packs).
 
-Inside a library:
+Inside a library, mark the invariant pack and register the pack localizer. `AddLanguagePackLocalizer` does nothing when the host already has a localizer. `AddLocalize` replaces it with the catalog localizer, which still reads this pack. Either localizer returns the invariant text from the indexer, so a host that never calls `AddLocalize` still sees English.
 
 ```csharp
-public sealed class HomePage(IStringLocalizer<HomePage> text)
+services.AddLanguagePackLocalizer();
+
+[LocalizePack]
+public sealed class MessagingLanguagePack : ILanguagePack
 {
-    public string Title => text["Home.Title"];
+    public string? CultureCode => null;
+
+    public IDictionary<string, string> LocalizedStrings { get; } = new Dictionary<string, string>
+    {
+        ["Messaging/Inbox.Title"] = "Inbox",
+    };
+}
+
+public sealed class Inbox(IStringLocalizer T)
+{
+    public string Title => T["Messaging/Inbox.Title"];
 }
 ```
+
+Prefix a library's keys with its name so they sit beside the host's keys in the editor. Saving writes a database row for the current scope, and that row is what the library's localizer returns.
 
 ## Admin
 
@@ -96,9 +109,14 @@ Call `ILanguageService.EnsureDefaultAsync()` when a tenant is created. The start
 
 ## Language packs
 
-`CultureCode` null is the invariant pack.
+`CultureCode` null is the invariant pack. `[LocalizePack]` is enough for a referenced library. The host can still register a pack that needs configuration:
 
 ```csharp
+builder.Services.AddSingleton<ILanguagePack, HostLanguagePack>();
+```
+
+```csharp
+[LocalizePack]
 public sealed class MyLanguagePack : ILanguagePack
 {
     public string? CultureCode => null;
@@ -110,7 +128,35 @@ public sealed class MyLanguagePack : ILanguagePack
 }
 ```
 
-`T["App/Home.Title"]` reads that text until an editor, a JSON file, or a RESX overrides it. `T["App/Home.Greeting", name]` formats with the current UI culture. The string editor lists every key those sources know, and saving writes a database override for the current scope. Reset on the languages page deletes the scope's stored strings and inserts the packs again. The files stay on disk, but the new rows win over RESX and JSON for those keys.
+A pack that cannot be constructed with a public parameterless constructor registers itself when its assembly loads:
+
+```csharp
+internal static class MessagingLocalization
+{
+    [ModuleInitializer]
+    internal static void Register() => LocalizePacks.Add(new MessagingLanguagePack());
+}
+```
+
+`LocalizePacks.Add(cultureCode, strings)` does the same without a class. `T["App/Home.Title"]` reads that text until an editor, a JSON file, or a RESX overrides it. `T["App/Home.Greeting", name]` formats with the current UI culture. The string editor lists every key those sources know, including keys from referenced packages, and saving writes a database override for the current scope. Reset on the languages page deletes the scope's stored strings and inserts the packs again. The files stay on disk, but the new rows win over RESX and JSON for those keys. A host registration of the same pack class is kept, and its text wins over the discovered instance.
+
+## Finding library packs
+
+A library marks its invariant pack with `[LocalizePack]` and calls `AddLanguagePackLocalizer` from its own registration. That call is skipped when the host already has an `IStringLocalizer`. `AddLocalize` replaces it with the catalog localizer. Either one returns the invariant text from `T["Key"]`, so a host that never calls `AddLocalize` still sees English. `DiscoverLibraryPacks` turns discovery off and leaves only packs the host registered itself.
+
+The library class is the same for both hosts. It needs a public parameterless constructor. A pack that needs services calls `LocalizePacks.Add` from a module initializer instead.
+
+### Host without Dependo
+
+`DependoCatalog` is not sealed, so `TryGetExports` does not answer. Localize reads assemblies that are already loaded and that reference `Localize.Core`. Every concrete class marked with `[LocalizePack]` is constructed. An assembly loaded later, such as a plugin the host loads itself, is read when it loads. Localize does not walk the dependency graph or call `Assembly.Load`.
+
+A referenced library is found once something has loaded its assembly. Calling one of its types, or calling its `Add*` method, is enough. A package that nothing has touched yet is not opened just to look for packs.
+
+### Host with Dependo
+
+`Localize.Core` is marked `[assembly: DependoExports(typeof(ILanguagePack))]`. The host's Dependo generator registers that service and seals the catalog when the entry assembly loads. It also loads the assemblies that published exports. Localize then calls `DependoCatalog.TryGetExports` and constructs each concrete `ILanguagePack`. Assemblies loaded after startup are picked up by the catalog on the next read. Localize does not load them itself.
+
+Dependo returns every concrete `ILanguagePack`, including one that is not marked with `[LocalizePack]`. A class without a public parameterless constructor is skipped. Register that one with `LocalizePacks.Add` or `AddSingleton<ILanguagePack, ...>`.
 
 ## JSON
 
@@ -159,6 +205,7 @@ Bound from the `Localize` section.
 | `RequireAuthentication` | true | Admin pages. The culture switch stays public |
 | `ManagePolicy` | empty | Authorization policy for the admin pages. Empty allows any signed-in user when authentication is required |
 | `ImportOnlyKnownKeys` | false | When true, import will not create keys that have no invariant row |
+| `DiscoverLibraryPacks` | true | Read `[LocalizePack]` classes. A Dependo host uses its catalog instead of a separate assembly walk |
 
 ## Layout
 

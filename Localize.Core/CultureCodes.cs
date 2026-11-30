@@ -9,29 +9,29 @@ public static class CultureCodes
     /// <summary>Scope used when the host has a single tenant.</summary>
     public const string GlobalScope = "";
 
-    private static readonly Lazy<IReadOnlyList<CultureChoice>> neutralCultures = new(() => CultureInfo
+    // The culture objects are cached. Display names are read on each call, because they follow the UI culture.
+    private static readonly Lazy<IReadOnlyList<CultureInfo>> neutralCultureInfos = new(() => CultureInfo
         .GetCultures(CultureTypes.NeutralCultures)
         .Where(culture => culture.Name.Length > 0 && culture.Parent.Name.Length == 0)
-        .Select(ToChoice)
-        .OrderBy(choice => choice.DisplayName, StringComparer.CurrentCultureIgnoreCase)
-        .ToList());
+        .ToArray());
 
-    // Regions are grouped once by language, so the picker does not walk every culture on each render.
-    private static readonly Lazy<Dictionary<string, IReadOnlyList<CultureChoice>>> specificCultures = new(() => CultureInfo
+    private static readonly Lazy<Dictionary<string, CultureInfo[]>> specificCultureInfos = new(() => CultureInfo
         .GetCultures(CultureTypes.SpecificCultures)
         .Where(culture => culture.Name.Length > 0)
-        .Select(culture => (Root: RootNeutral(culture.Name), Choice: ToChoice(culture)))
+        .Select(culture => (Root: RootNeutral(culture.Name), Culture: culture))
         .Where(entry => entry.Root is not null)
         .GroupBy(entry => entry.Root!, StringComparer.OrdinalIgnoreCase)
         .ToDictionary(
             group => group.Key,
-            group => (IReadOnlyList<CultureChoice>)group
-                .Select(entry => entry.Choice)
-                .OrderBy(choice => choice.DisplayName, StringComparer.CurrentCultureIgnoreCase)
-                .ToList(),
+            group => group.Select(entry => entry.Culture).ToArray(),
             StringComparer.OrdinalIgnoreCase));
 
     private static CultureChoice ToChoice(CultureInfo culture) => new(culture.Name, culture.DisplayName);
+
+    private static CultureChoice[] Choices(IEnumerable<CultureInfo> cultures) => cultures
+        .Select(ToChoice)
+        .OrderBy(choice => choice.DisplayName, StringComparer.CurrentCultureIgnoreCase)
+        .ToArray();
 
     /// <summary>
     /// Trims a culture code. Blank and <c>invariant</c>, in any case, become <see cref="Invariant"/>.
@@ -113,13 +113,13 @@ public static class CultureCodes
     /// Returns the top-level neutral cultures (a language with no region), by display name.
     /// Intermediate ones such as zh-Hans are left out; their regions are listed under the language they belong to.
     /// </summary>
-    public static IReadOnlyList<CultureChoice> NeutralCultures() => neutralCultures.Value;
+    public static IReadOnlyList<CultureChoice> NeutralCultures() => Choices(neutralCultureInfos.Value);
 
     /// <summary>The regional cultures of a language, by display name. Empty for a code that is not a known language.</summary>
     public static IReadOnlyList<CultureChoice> SpecificCulturesOf(string? neutralCode)
     {
         string? root = RootNeutral(neutralCode);
-        return root is not null && specificCultures.Value.TryGetValue(root, out var choices) ? choices : [];
+        return root is not null && specificCultureInfos.Value.TryGetValue(root, out var cultures) ? Choices(cultures) : [];
     }
 
     /// <summary>

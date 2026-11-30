@@ -19,6 +19,27 @@ public class CultureCodesTests
     }
 
     [Fact]
+    public void NeutralCultures_NamesFollowTheCurrentUiCulture()
+    {
+        string english;
+        string french;
+        var previous = CultureInfo.CurrentUICulture;
+        try
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en");
+            english = CultureCodes.NeutralCultures().Single(choice => choice.Code == "de").DisplayName;
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("fr");
+            french = CultureCodes.NeutralCultures().Single(choice => choice.Code == "de").DisplayName;
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = previous;
+        }
+
+        Assert.NotEqual(english, french);
+    }
+
+    [Fact]
     public void NeutralCultures_ListsLanguagesWithoutRegions()
     {
         var neutral = CultureCodes.NeutralCultures();

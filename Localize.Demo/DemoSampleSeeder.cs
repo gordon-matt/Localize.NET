@@ -6,9 +6,10 @@ using Localize.Strings;
 namespace Localize.Demo;
 
 /// <summary>
-/// Enables French and neutral French, stores one database row so the home page can show
-/// priority 100 winning over the files, and registers the sample external folders.
-/// An existing row or folder is left as it was.
+/// Enables French (France) and German (Germany), the cultures the admin packs already translate.
+/// Earlier neutral French and German rows are removed so the language buttons match those packs.
+/// Stores one database row so the home page can show priority 100 winning over the files, and registers the sample external folders.
+/// An existing string or folder is left as it was.
 /// </summary>
 internal sealed class DemoSampleSeeder(IServiceScopeFactory scopes, ILogger<DemoSampleSeeder> logger) : IHostedService
 {
@@ -19,9 +20,8 @@ internal sealed class DemoSampleSeeder(IServiceScopeFactory scopes, ILogger<Demo
         var strings = scope.ServiceProvider.GetRequiredService<ILocalizableStringService>();
         var external = scope.ServiceProvider.GetRequiredService<IExternalStringService>();
 
-        await EnsureLanguageAsync(languages, "fr", "French", sortOrder: 1, cancellationToken);
-        await EnsureLanguageAsync(languages, "fr-FR", "French (France)", sortOrder: 2, cancellationToken);
-        await EnsureLanguageAsync(languages, "de", "German", sortOrder: 3, cancellationToken);
+        await EnsureLanguageAsync(languages, "fr-FR", "French (France)", sortOrder: 1, cancellationToken);
+        await EnsureLanguageAsync(languages, "de-DE", "German (Germany)", sortOrder: 2, cancellationToken);
 
         await EnsureStringAsync(strings, null, "Demo/Only.Database", "Hello from the database.", cancellationToken);
         await EnsureStringAsync(strings, "fr-FR", "Demo/Only.Database", "Bonjour depuis la base de données.", cancellationToken);

@@ -35,11 +35,11 @@ public partial class ExternalFolder
     private bool accessChecked;
     private bool busy;
 
-    private string Title => detail?.Name ?? "External folder";
+    private string Title => detail?.Name ?? T[LocalizeStrings.Folder.Title];
 
     private string Description => detail is null
         ? ""
-        : "These files keep their names and folders. Reset copies back the text saved when the folder was added.";
+        : T[LocalizeStrings.Folder.Description];
 
     /// <inheritdoc/>
     protected override async Task OnParametersSetAsync()
@@ -89,9 +89,9 @@ public partial class ExternalFolder
         }
 
         bool confirmed = await Dialogs.ConfirmAsync(
-            "Reset to default?",
-            "Every file goes back to the text saved when this folder was added. Language files added after that are removed.",
-            "Reset",
+            T[LocalizeStrings.Folder.ResetTitle],
+            T[LocalizeStrings.Folder.ResetBody],
+            T[LocalizeStrings.Common.Reset],
             isDestructive: true);
 
         if (!confirmed)
@@ -108,7 +108,7 @@ public partial class ExternalFolder
             return;
         }
 
-        Toasts.Success("Files were reset to the saved originals.");
+        Toasts.Success(T[LocalizeStrings.Folder.ResetDone]);
         loadedFor = 0;
         await LoadAsync();
     }

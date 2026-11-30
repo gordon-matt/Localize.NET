@@ -17,6 +17,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\Localize.Services\Localize.Services.csproj" />
+		<ProjectReference Include="..\Localize.Components\Localize.Components.csproj" />
 		<ProjectReference Include="..\Localize.Data.Sqlite\Localize.Data.Sqlite.csproj" />
 	</ItemGroup>
 

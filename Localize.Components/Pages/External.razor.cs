@@ -76,16 +76,16 @@ public partial class External
 
         path = "";
         name = "";
-        Toasts.Success($"{added.Value.Name} was added. The current text was saved as the default.");
+        Toasts.Success(T[LocalizeStrings.External.Added, added.Value.Name]);
         await LoadAsync();
     }
 
     private async Task RemoveAsync(ExternalFolderModel folder)
     {
         bool confirmed = await Dialogs.ConfirmAsync(
-            $"Remove {folder.Name}?",
-            "The files stay on disk. The saved originals used by Reset are deleted.",
-            "Remove",
+            T[LocalizeStrings.External.RemoveTitle, folder.Name],
+            T[LocalizeStrings.External.RemoveBody],
+            T[LocalizeStrings.Common.Remove],
             isDestructive: true);
 
         if (!confirmed)
@@ -102,7 +102,7 @@ public partial class External
             return;
         }
 
-        Toasts.Success($"{folder.Name} was removed.");
+        Toasts.Success(T[LocalizeStrings.External.Removed, folder.Name]);
         await LoadAsync();
     }
 
@@ -143,7 +143,7 @@ public partial class External
 
         string name = defaultFolder.Name;
         defaultFolder = null;
-        Toasts.Success($"The default language for {name} was saved.");
+        Toasts.Success(T[LocalizeStrings.External.DefaultSaved, name]);
     }
 
     private static string OptionValue(string culture) => culture.Length == 0 ? "default" : culture;

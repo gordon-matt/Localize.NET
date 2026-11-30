@@ -7,7 +7,9 @@ public sealed class LanguageService(
     ILocalizationScope scope,
     ILocalizationCache cache,
     IOptions<LocalizeOptions> options,
-    ILogger<LanguageService> logger) : ILanguageService
+    IServiceScopeFactory scopes,
+    ILogger<LanguageService> logger,
+    IStringLocalizer T) : ILanguageService
 {
     /// <inheritdoc/>
     public async Task<Result<IReadOnlyList<LanguageModel>>> ListAsync(CancellationToken cancellationToken = default)
@@ -30,6 +32,68 @@ public sealed class LanguageService(
         return !listed.IsSuccess
             ? listed
             : Result<IReadOnlyList<LanguageModel>>.Success(listed.Value.Where(language => language.IsEnabled).ToArray());
+    }
+
+    /// <inheritdoc/>
+    public async Task<Result<IReadOnlyList<PackLanguage>>> ListPackLanguagesAsync(CancellationToken cancellationToken = default)
+    {
+        var listed = await ListAsync(cancellationToken);
+        if (!listed.IsSuccess)
+        {
+            return listed.To<IReadOnlyList<PackLanguage>>();
+        }
+
+        var present = listed.Value.Select(language => language.CultureCode).ToHashSet(StringComparer.Ordinal);
+        LibraryPackDiscovery.Discover(options.Value.DiscoverLibraryPacks);
+        using var providerScope = scopes.CreateScope();
+        var grouped = new Dictionary<string, PackBuild>(StringComparer.Ordinal);
+        foreach (var pack in LanguagePackReader.All(providerScope.ServiceProvider))
+        {
+            string culture = CultureCodes.Normalize(pack.CultureCode);
+            if (culture.Length == 0 || !CultureCodes.IsKnown(culture) || present.Contains(culture))
+            {
+                continue;
+            }
+
+            if (!grouped.TryGetValue(culture, out var build))
+            {
+                build = new PackBuild();
+                grouped[culture] = build;
+            }
+
+            string? library = pack.GetType().Assembly.GetName().Name;
+            if (!string.IsNullOrEmpty(library))
+            {
+                build.Libraries.Add(library);
+            }
+
+            if (pack.LocalizedStrings is null)
+            {
+                continue;
+            }
+
+            foreach (var (key, value) in pack.LocalizedStrings)
+            {
+                if (!string.IsNullOrWhiteSpace(key) && value is not null)
+                {
+                    build.Keys.Add(key.Trim());
+                }
+            }
+        }
+
+        IReadOnlyList<PackLanguage> suggestions = grouped
+            .Where(pair => pair.Value.Keys.Count > 0)
+            .Select(pair => new PackLanguage(
+                pair.Key,
+                CultureCodes.DisplayName(pair.Key),
+                CultureCodes.IsRightToLeft(pair.Key),
+                pair.Value.Keys.Count,
+                pair.Value.Libraries.OrderBy(name => name, StringComparer.OrdinalIgnoreCase).ToArray()))
+            .OrderBy(pack => pack.Name, StringComparer.CurrentCultureIgnoreCase)
+            .ThenBy(pack => pack.CultureCode, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+
+        return Result<IReadOnlyList<PackLanguage>>.Success(suggestions);
     }
 
     /// <inheritdoc/>
@@ -60,7 +124,7 @@ public sealed class LanguageService(
         {
             return Result<LanguageModel>.Invalid(new ValidationError(
                 nameof(form.CultureCode),
-                $"{CultureCodes.DisplayName(culture)} is already in the list."));
+                T[LocalizeStrings.Errors.AlreadyInList, CultureCodes.DisplayName(culture)]));
         }
 
         if (form.Id == 0)
@@ -121,7 +185,7 @@ public sealed class LanguageService(
         {
             return Result<LanguageModel>.Invalid(new ValidationError(
                 nameof(LocalizeOptions.DefaultCulture),
-                "The default culture is not a known culture."));
+                T[LocalizeStrings.Errors.DefaultCultureUnknown]));
         }
 
         string culture = CultureCodes.Normalize(options.Value.DefaultCulture);
@@ -153,28 +217,35 @@ public sealed class LanguageService(
         });
 
         return entity is null
-            ? Result<Language>.NotFound("That language is not in the list.")
+            ? Result<Language>.NotFound(T[LocalizeStrings.Errors.NotInList])
             : Result<Language>.Success(entity);
     }
 
     private string CurrentScope() => CultureCodes.NormalizeScope(scope.GetScopeId());
 
-    private static Result Validate(LanguageForm form, bool creating)
+    private Result Validate(LanguageForm form, bool creating)
     {
         if (creating && string.IsNullOrWhiteSpace(form.CultureCode))
         {
-            return Result.Invalid(new ValidationError(nameof(form.CultureCode), "Choose a culture."));
+            return Result.Invalid(new ValidationError(nameof(form.CultureCode), T[LocalizeStrings.Errors.ChooseCulture]));
         }
 
         return creating && !CultureCodes.IsKnown(form.CultureCode)
-            ? Result.Invalid(new ValidationError(nameof(form.CultureCode), "That is not a known culture code."))
+            ? Result.Invalid(new ValidationError(nameof(form.CultureCode), T[LocalizeStrings.Errors.UnknownCulture]))
             : creating && CultureCodes.Normalize(form.CultureCode).Length > Constants.MaxLengths.CultureCode
-            ? Result.Invalid(new ValidationError(nameof(form.CultureCode), "That culture code is too long."))
+            ? Result.Invalid(new ValidationError(nameof(form.CultureCode), T[LocalizeStrings.Errors.CultureTooLong]))
             : string.IsNullOrWhiteSpace(form.Name)
-            ? Result.Invalid(new ValidationError(nameof(form.Name), "Give the language a name."))
+            ? Result.Invalid(new ValidationError(nameof(form.Name), T[LocalizeStrings.Errors.NameRequired]))
             : form.Name.Trim().Length > Constants.MaxLengths.Name
-            ? Result.Invalid(new ValidationError(nameof(form.Name), "That name is too long."))
+            ? Result.Invalid(new ValidationError(nameof(form.Name), T[LocalizeStrings.Errors.NameTooLong]))
             : Result.Success();
+    }
+
+    private sealed class PackBuild
+    {
+        public HashSet<string> Libraries { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+        public HashSet<string> Keys { get; } = new(StringComparer.Ordinal);
     }
 
     private static LanguageModel ToModel(Language language) => new(

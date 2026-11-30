@@ -1,59 +1,59 @@
 @page "/localize/languages"
 
-<PageTitle>Languages</PageTitle>
+<PageTitle>@T[LocalizeStrings.Common.Languages]</PageTitle>
 
-<PageHeader Title="Languages" Icon="globe" Description="Cultures visitors can switch to. Strings for a culture are edited from its row.">
+<PageHeader Title="@T[LocalizeStrings.Common.Languages]" Icon="globe" Description="@T[LocalizeStrings.Languages.Description]">
     <Actions>
         <a class="nf-button" href="@LocalizeRoutes.External">
             <Icon Name="external" />
-            External
+            @T[LocalizeStrings.Common.External]
         </a>
     </Actions>
 </PageHeader>
 
 @if (loading)
 {
-    <p class="nf-muted">Loading.</p>
+    <p class="nf-muted">@T[LocalizeStrings.Common.Loading]</p>
 }
 else if (denied)
 {
-    <EmptyState Icon="alert" Title="You can't manage languages" Description="Sign in with a role that is allowed to edit them." />
+    <EmptyState Icon="alert" Title="@T[LocalizeStrings.Languages.DeniedTitle]" Description="@T[LocalizeStrings.Languages.DeniedBody]" />
 }
 else if (loadError is not null)
 {
-    <EmptyState Icon="alert" Title="The languages could not be read" Description="@loadError" />
+    <EmptyState Icon="alert" Title="@T[LocalizeStrings.Languages.LoadFailed]" Description="@loadError" />
 }
 else
 {
     <div class="nf-field">
-        <label for="pack-culture">Import a language pack</label>
+        <label for="pack-culture">@T[LocalizeStrings.Languages.Import]</label>
         <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: flex-start">
             <div style="min-width: 16rem">
-                <CulturePicker Id="pack-culture" @bind-Value="importCulture" Placeholder="Use the culture named in the file" Disabled="@busy" />
+                <CulturePicker Id="pack-culture" @bind-Value="importCulture" Placeholder="@T[LocalizeStrings.Languages.ImportPlaceholder]" Disabled="@busy" />
             </div>
             <InputFile OnChange="ImportAsync" accept=".json,application/json" class="nf-input" disabled="@busy" />
         </div>
-        <span class="nf-hint">JSON object, or a file with cultureCode and localizedStrings. A new culture is added switched off.</span>
+        <span class="nf-hint">@T[LocalizeStrings.Languages.ImportHint]</span>
     </div>
 
     <div class="lz-grid-actions">
-        <button type="button" class="nf-icon-button nf-button-primary" title="New language" aria-label="New language" @onclick="NewLanguage" disabled="@busy">
-            <Icon Name="plus" alt="New language" />
+        <button type="button" class="nf-icon-button nf-button-primary" title="@T[LocalizeStrings.Languages.New]" aria-label="@T[LocalizeStrings.Languages.New]" @onclick="NewLanguage" disabled="@busy">
+            <Icon Name="plus" alt="@T[LocalizeStrings.Languages.New]" />
         </button>
         @if (languages.Count > 0)
         {
-            <button type="button" class="nf-icon-button" title="Reset strings" aria-label="Reset strings" @onclick="ResetAsync" disabled="@busy">
-                <Icon Name="refresh" alt="Reset strings" />
+            <button type="button" class="nf-icon-button" title="@T[LocalizeStrings.Languages.ResetStrings]" aria-label="@T[LocalizeStrings.Languages.ResetStrings]" @onclick="ResetAsync" disabled="@busy">
+                <Icon Name="refresh" alt="@T[LocalizeStrings.Languages.ResetStrings]" />
             </button>
         }
     </div>
 
     @if (languages.Count == 0)
     {
-        <EmptyState Icon="globe" Title="No languages yet">
-            <p>Add the cultures this site speaks.</p>
-            <button type="button" class="nf-icon-button nf-button-primary" title="New language" aria-label="New language" @onclick="NewLanguage">
-                <Icon Name="plus" alt="New language" />
+        <EmptyState Icon="globe" Title="@T[LocalizeStrings.Languages.NoneTitle]">
+            <p>@T[LocalizeStrings.Languages.NoneBody]</p>
+            <button type="button" class="nf-icon-button nf-button-primary" title="@T[LocalizeStrings.Languages.New]" aria-label="@T[LocalizeStrings.Languages.New]" @onclick="NewLanguage">
+                <Icon Name="plus" alt="@T[LocalizeStrings.Languages.New]" />
             </button>
         </EmptyState>
     }
@@ -62,11 +62,11 @@ else
         <Table>
             <thead>
                 <tr>
-                    <th>Name</th>
-                    <th>Culture</th>
-                    <th>Order</th>
-                    <th>Direction</th>
-                    <th>State</th>
+                    <th>@T[LocalizeStrings.Common.Name]</th>
+                    <th>@T[LocalizeStrings.Languages.Culture]</th>
+                    <th>@T[LocalizeStrings.Languages.Order]</th>
+                    <th>@T[LocalizeStrings.Languages.Direction]</th>
+                    <th>@T[LocalizeStrings.Languages.State]</th>
                     <th class="nf-cell-actions"></th>
                 </tr>
             </thead>
@@ -77,27 +77,27 @@ else
                         <td>@language.Name</td>
                         <td class="nf-mono">@language.CultureCode</td>
                         <td>@language.SortOrder</td>
-                        <td>@(language.IsRightToLeft ? "Right to left" : "Left to right")</td>
+                        <td>@(language.IsRightToLeft ? T[LocalizeStrings.Languages.RightToLeft] : T[LocalizeStrings.Languages.LeftToRight])</td>
                         <td>
                             @if (language.IsEnabled)
                             {
-                                <Chip Selected="true">Enabled</Chip>
+                                <Chip Selected="true">@T[LocalizeStrings.Languages.Enabled]</Chip>
                             }
                             else
                             {
-                                <Chip>Off</Chip>
+                                <Chip>@T[LocalizeStrings.Languages.Off]</Chip>
                             }
                         </td>
                         <td class="nf-cell-actions">
                             <span class="nf-row-actions">
-                                <a class="nf-icon-button" href="@LocalizeRoutes.StringsFor(language.CultureCode)" title="Strings" aria-label="Strings">
-                                    <Icon Name="translate" alt="Strings" />
+                                <a class="nf-icon-button" href="@LocalizeRoutes.StringsFor(language.CultureCode)" title="@T[LocalizeStrings.Common.Strings]" aria-label="@T[LocalizeStrings.Common.Strings]">
+                                    <Icon Name="translate" alt="@T[LocalizeStrings.Common.Strings]" />
                                 </a>
-                                <button type="button" class="nf-icon-button" title="Edit" aria-label="Edit" @onclick="() => Edit(language)">
-                                    <Icon Name="edit" alt="Edit" />
+                                <button type="button" class="nf-icon-button" title="@T[LocalizeStrings.Common.Edit]" aria-label="@T[LocalizeStrings.Common.Edit]" @onclick="() => Edit(language)">
+                                    <Icon Name="edit" alt="@T[LocalizeStrings.Common.Edit]" />
                                 </button>
-                                <button type="button" class="nf-icon-button nf-danger-hover" title="Delete" aria-label="Delete" @onclick="() => DeleteAsync(language)" disabled="@busy">
-                                    <Icon Name="trash" alt="Delete" />
+                                <button type="button" class="nf-icon-button nf-danger-hover" title="@T[LocalizeStrings.Common.Delete]" aria-label="@T[LocalizeStrings.Common.Delete]" @onclick="() => DeleteAsync(language)" disabled="@busy">
+                                    <Icon Name="trash" alt="@T[LocalizeStrings.Common.Delete]" />
                                 </button>
                             </span>
                         </td>
@@ -106,14 +106,48 @@ else
             </tbody>
         </Table>
     }
+
+    @if (packLanguages.Count > 0)
+    {
+        <section class="lz-packs">
+            <h2>@T[LocalizeStrings.Languages.AvailableTitle]</h2>
+            <p class="nf-hint">@T[LocalizeStrings.Languages.AvailableHint]</p>
+            <Table>
+                <thead>
+                    <tr>
+                        <th>@T[LocalizeStrings.Common.Name]</th>
+                        <th>@T[LocalizeStrings.Languages.Libraries]</th>
+                        <th>@T[LocalizeStrings.Languages.Keys]</th>
+                        <th class="nf-cell-actions"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var pack in packLanguages)
+                    {
+                        <tr>
+                            <td>
+                                @pack.Name
+                                <span class="nf-mono nf-muted">@pack.CultureCode</span>
+                            </td>
+                            <td>@string.Join(", ", pack.Libraries)</td>
+                            <td>@pack.KeyCount</td>
+                            <td class="nf-cell-actions">
+                                <button type="button" class="nf-button" @onclick="() => AddPackAsync(pack)" disabled="@busy">@T[LocalizeStrings.Common.Add]</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </Table>
+        </section>
+    }
 }
 
 @if (editing)
 {
-    <Drawer Title="@(form.Id == 0 ? "New language" : "Edit language")" Open="true" Scrim="true" OnClose="CloseEditor" Width="28rem">
+    <Drawer Title="@(form.Id == 0 ? T[LocalizeStrings.Languages.New] : T[LocalizeStrings.Languages.Edit])" Open="true" Scrim="true" OnClose="CloseEditor" Width="28rem">
         <Actions>
-            <button type="submit" form="language-form" class="nf-icon-button nf-button-primary" title="Save" aria-label="Save" disabled="@busy">
-                <Icon Name="save" alt="Save" />
+            <button type="submit" form="language-form" class="nf-icon-button nf-button-primary" title="@T[LocalizeStrings.Common.Save]" aria-label="@T[LocalizeStrings.Common.Save]" disabled="@busy">
+                <Icon Name="save" alt="@T[LocalizeStrings.Common.Save]" />
             </button>
         </Actions>
         <ChildContent>
@@ -122,25 +156,25 @@ else
             {
                 <p class="nf-validation">@error</p>
             }
-            <Field Label="Culture code" For="culture">
+            <Field Label="@T[LocalizeStrings.Languages.CultureCode]" For="culture">
                 <CulturePicker Id="culture" @bind-Value="form.CultureCode" @bind-Value:after="ApplyCultureDefaults" Disabled="@(form.Id != 0)" />
-                <span class="nf-hint">Pick the language, then a region if the text differs by country.</span>
+                <span class="nf-hint">@T[LocalizeStrings.Languages.CultureHint]</span>
             </Field>
-            <Field Label="Name" For="name">
-                <InputText id="name" class="nf-input" @bind-Value="form.Name" placeholder="French" />
+            <Field Label="@T[LocalizeStrings.Common.Name]" For="name">
+                <InputText id="name" class="nf-input" @bind-Value="form.Name" placeholder="@T[LocalizeStrings.Languages.NamePlaceholder]" />
             </Field>
-            <Field Label="Sort order" For="order">
+            <Field Label="@T[LocalizeStrings.Languages.SortOrder]" For="order">
                 <InputNumber id="order" class="nf-input" @bind-Value="form.SortOrder" />
             </Field>
             <label class="nf-check">
                 <InputCheckbox @bind-Value="form.IsRightToLeft" />
-                Right to left
+                @T[LocalizeStrings.Languages.RightToLeft]
             </label>
             <label class="nf-check">
                 <InputCheckbox @bind-Value="form.IsEnabled" />
-                Enabled
+                @T[LocalizeStrings.Languages.Enabled]
             </label>
-            <span class="nf-hint">Only enabled languages appear in the switcher.</span>
+            <span class="nf-hint">@T[LocalizeStrings.Languages.EnabledHint]</span>
         </EditForm>
         </ChildContent>
     </Drawer>

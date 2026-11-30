@@ -4,37 +4,37 @@
 
 <PageHeader Title="@Title" Icon="globe" Description="@Description">
     <Actions>
-        <a class="nf-icon-button" href="@BackHref" title="Languages" aria-label="Languages">
-            <Icon Name="arrow-left" alt="Languages" />
+        <a class="nf-icon-button" href="@BackHref" title="@T[LocalizeStrings.Common.Languages]" aria-label="@T[LocalizeStrings.Common.Languages]">
+            <Icon Name="arrow-left" alt="@T[LocalizeStrings.Common.Languages]" />
         </a>
     </Actions>
 </PageHeader>
 
 @if (loading)
 {
-    <p class="nf-muted">Loading.</p>
+    <p class="nf-muted">@T[LocalizeStrings.Common.Loading]</p>
 }
 else if (denied)
 {
-    <EmptyState Icon="alert" Title="You can't edit external files" Description="Sign in with a role that is allowed to edit them." />
+    <EmptyState Icon="alert" Title="@T[LocalizeStrings.Files.DeniedTitle]" Description="@T[LocalizeStrings.Files.DeniedBody]" />
 }
 else if (loadError is not null)
 {
-    <EmptyState Icon="alert" Title="The strings could not be read" Description="@loadError" />
+    <EmptyState Icon="alert" Title="@T[LocalizeStrings.Editor.LoadFailed]" Description="@loadError" />
 }
 else
 {
-    <SearchField Value="@search" ValueChanged="OnSearch" Placeholder="Search keys and text" Shortcut="true" />
+    <SearchField Value="@search" ValueChanged="OnSearch" Placeholder="@T[LocalizeStrings.Editor.Search]" Shortcut="true" />
 
-    <div class="lz-show" role="radiogroup" aria-label="Show">
-        <span>Show</span>
+    <div class="lz-show" role="radiogroup" aria-label="@T[LocalizeStrings.Common.Show]">
+        <span>@T[LocalizeStrings.Common.Show]</span>
         <label>
             <input type="radio" name="external-show" checked="@(!missingOnly)" @onchange="ShowAll" />
-            All
+            @T[LocalizeStrings.Common.All]
         </label>
         <label>
             <input type="radio" name="external-show" checked="@missingOnly" @onchange="ShowMissing" />
-            Missing
+            @T[LocalizeStrings.Common.Missing]
         </label>
     </div>
 
@@ -47,14 +47,14 @@ else
         <Table>
             <thead>
                 <tr>
-                    <th>Key</th>
+                    <th>@T[LocalizeStrings.Common.Key]</th>
                     @if (ShowFile)
                     {
-                        <th>File</th>
+                        <th>@T[LocalizeStrings.Common.File]</th>
                     }
                     @if (IsReference)
                     {
-                        <th>Text</th>
+                        <th>@T[LocalizeStrings.Common.Text]</th>
                     }
                     else
                     {
@@ -78,7 +78,7 @@ else
                             <td>
                                 @if (row.Value is null)
                                 {
-                                    <span class="nf-muted">Missing</span>
+                                    <span class="nf-muted">@T[LocalizeStrings.Common.Missing]</span>
                                 }
                                 else
                                 {
@@ -91,7 +91,7 @@ else
                             <td>
                                 @if (row.ReferenceValue is null)
                                 {
-                                    <span class="nf-muted">Missing</span>
+                                    <span class="nf-muted">@T[LocalizeStrings.Common.Missing]</span>
                                 }
                                 else
                                 {
@@ -101,7 +101,7 @@ else
                             <td>
                                 @if (row.Value is null)
                                 {
-                                    <span class="nf-muted">Missing</span>
+                                    <span class="nf-muted">@T[LocalizeStrings.Common.Missing]</span>
                                 }
                                 else
                                 {
@@ -111,8 +111,8 @@ else
                         }
                         <td class="nf-cell-actions">
                             <span class="nf-row-actions">
-                                <button type="button" class="nf-icon-button" title="Edit" aria-label="Edit" @onclick="() => Edit(row)">
-                                    <Icon Name="edit" alt="Edit" />
+                                <button type="button" class="nf-icon-button" title="@T[LocalizeStrings.Common.Edit]" aria-label="@T[LocalizeStrings.Common.Edit]" @onclick="() => Edit(row)">
+                                    <Icon Name="edit" alt="@T[LocalizeStrings.Common.Edit]" />
                                 </button>
                             </span>
                         </td>
@@ -133,11 +133,11 @@ else
 {
     <Drawer Title="@selected.Key" Open="true" Scrim="true" OnClose="CloseEditor" Width="36rem">
         <Actions>
-            <button type="button" class="nf-icon-button nf-button-primary" title="Save" aria-label="Save" @onclick="SaveAsync" disabled="@busy">
-                <Icon Name="save" alt="Save" />
+            <button type="button" class="nf-icon-button nf-button-primary" title="@T[LocalizeStrings.Common.Save]" aria-label="@T[LocalizeStrings.Common.Save]" @onclick="SaveAsync" disabled="@busy">
+                <Icon Name="save" alt="@T[LocalizeStrings.Common.Save]" />
             </button>
-            <button type="button" class="nf-icon-button" title="Use original" aria-label="Use original" @onclick="UseOriginal" disabled="@busy">
-                <Icon Name="refresh" alt="Use original" />
+            <button type="button" class="nf-icon-button" title="@T[LocalizeStrings.Files.UseOriginal]" aria-label="@T[LocalizeStrings.Files.UseOriginal]" @onclick="UseOriginal" disabled="@busy">
+                <Icon Name="refresh" alt="@T[LocalizeStrings.Files.UseOriginal]" />
             </button>
         </Actions>
         <ChildContent>
@@ -145,24 +145,24 @@ else
         {
             <p class="nf-validation">@error</p>
         }
-        <Field Label="File">
+        <Field Label="@T[LocalizeStrings.Common.File]">
             <p class="nf-mono">@selected.RelativePath</p>
         </Field>
         @if (!IsReference)
         {
             <Field Label="@ReferenceLabel">
-                <p>@(selected.ReferenceValue is null ? "Missing." : selected.ReferenceValue)</p>
+                <p>@(selected.ReferenceValue is null ? T[LocalizeStrings.Common.MissingSentence] : selected.ReferenceValue)</p>
             </Field>
         }
         @if (selected.OriginalValue is not null)
         {
-            <Field Label="Original">
-                <p>@(selected.OriginalValue.Length == 0 ? "Empty." : selected.OriginalValue)</p>
+            <Field Label="@T[LocalizeStrings.Common.Original]">
+                <p>@(selected.OriginalValue.Length == 0 ? T[LocalizeStrings.Common.Empty] : selected.OriginalValue)</p>
             </Field>
         }
         <Field Label="@CultureLabel" For="translation">
             <InputTextArea id="translation" class="nf-textarea" @bind-Value="draft" />
-            <span class="nf-hint">Leave this empty to remove the key from the file. Reset on the language list puts the original text back. The file name stays the same.</span>
+            <span class="nf-hint">@T[LocalizeStrings.Files.Hint]</span>
         </Field>
         </ChildContent>
     </Drawer>

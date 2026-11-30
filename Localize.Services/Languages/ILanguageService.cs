@@ -13,6 +13,15 @@ public interface ILanguageService
     /// <returns>The enabled languages, in the same order as <see cref="ListAsync"/>.</returns>
     Task<Result<IReadOnlyList<LanguageModel>>> ListEnabledAsync(CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Cultures that registered language packs already translate, and that this scope has not added.
+    /// The invariant culture is omitted. A culture .NET does not know is omitted, because it cannot be saved.
+    /// Libraries are the contributing assembly names, without versions.
+    /// </summary>
+    /// <param name="cancellationToken">A token that can cancel the query.</param>
+    /// <returns>The cultures, ordered by display name. The list is empty when every shipped culture is already stored.</returns>
+    Task<Result<IReadOnlyList<PackLanguage>>> ListPackLanguagesAsync(CancellationToken cancellationToken = default);
+
     /// <summary>The language with this id in the current scope.</summary>
     /// <param name="id">The row id.</param>
     /// <param name="cancellationToken">A token that can cancel the query.</param>

@@ -1,4 +1,5 @@
 using Heroicsoft.NetForge.Components.Navigation;
+using Microsoft.Extensions.Localization;
 
 namespace Localize.Components;
 
@@ -22,7 +23,7 @@ public sealed class LocalizeMenuContributor : INetForgeMenuContributor
     /// <param name="configure">Adjusts the item after it is built. <see langword="null"/> keeps the title Languages and the globe icon.</param>
     public void Contribute(INetForgeMenuGroupBuilder group, Action<NetForgeMenuItemOptions>? configure) => group.AddCustom(item =>
     {
-        item.Title = "Languages";
+        item.Title = new LanguagePackLocalizer([])[LocalizeStrings.Common.Languages];
         item.Url = LocalizeRoutes.Languages;
         item.Icon = "globe";
         item.MatchAll = true;

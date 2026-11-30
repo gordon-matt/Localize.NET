@@ -28,7 +28,7 @@ public partial class CulturePicker
 
     /// <summary>Shown when no language is chosen.</summary>
     [Parameter]
-    public string Placeholder { get; set; } = "Choose a language";
+    public string Placeholder { get; set; } = "";
 
     /// <inheritdoc/>
     protected override void OnParametersSet()

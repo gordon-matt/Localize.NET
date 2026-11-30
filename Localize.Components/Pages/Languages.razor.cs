@@ -30,6 +30,7 @@ public partial class Languages
     public DialogService Dialogs { get; set; } = default!;
 
     private List<LanguageModel> languages = [];
+    private List<PackLanguage> packLanguages = [];
     private LanguageForm form = new();
 
     // Display name last copied from the culture. A name that still matches it is replaced when the culture changes.
@@ -67,8 +68,37 @@ public partial class Languages
             return;
         }
 
+        var shipped = await LanguageService.ListPackLanguagesAsync();
+        if (!shipped.IsSuccess)
+        {
+            loadError = shipped.GetDisplayMessage();
+            return;
+        }
+
         loadError = null;
         languages = [.. listed.Value];
+        packLanguages = [.. shipped.Value];
+    }
+
+    private async Task AddPackAsync(PackLanguage pack)
+    {
+        busy = true;
+        var saved = await LanguageService.SaveAsync(new LanguageForm
+        {
+            Name = pack.Name,
+            CultureCode = pack.CultureCode,
+            IsRightToLeft = pack.IsRightToLeft,
+            IsEnabled = true,
+        });
+        busy = false;
+        if (!saved.IsSuccess)
+        {
+            Toasts.ShowFailure(saved);
+            return;
+        }
+
+        Toasts.Success(T[LocalizeStrings.Languages.Added]);
+        await LoadAsync();
     }
 
     private void NewLanguage()
@@ -143,16 +173,16 @@ public partial class Languages
         }
 
         editing = false;
-        Toasts.Success(form.Id == 0 ? "Language added." : "Language saved.");
+        Toasts.Success(form.Id == 0 ? T[LocalizeStrings.Languages.Added] : T[LocalizeStrings.Languages.Saved]);
         await LoadAsync();
     }
 
     private async Task DeleteAsync(LanguageModel language)
     {
         bool confirmed = await Dialogs.ConfirmAsync(
-            $"Delete {language.Name}?",
-            "Its translations are removed. The default text stays.",
-            "Delete",
+            T[LocalizeStrings.Languages.DeleteTitle, language.Name],
+            T[LocalizeStrings.Languages.DeleteBody],
+            T[LocalizeStrings.Common.Delete],
             isDestructive: true);
 
         if (!confirmed)
@@ -169,16 +199,16 @@ public partial class Languages
             return;
         }
 
-        Toasts.Success($"{language.Name} was deleted.");
+        Toasts.Success(T[LocalizeStrings.Languages.Deleted, language.Name]);
         await LoadAsync();
     }
 
     private async Task ResetAsync()
     {
         bool confirmed = await Dialogs.ConfirmAsync(
-            "Reset strings?",
-            "Every stored string in this scope is replaced with the language packs shipped in code. Editor changes are lost. File and RESX text is left alone.",
-            "Reset",
+            T[LocalizeStrings.Languages.ResetTitle],
+            T[LocalizeStrings.Languages.ResetBody],
+            T[LocalizeStrings.Common.Reset],
             isDestructive: true);
 
         if (!confirmed)
@@ -195,7 +225,7 @@ public partial class Languages
             return;
         }
 
-        Toasts.Success($"Restored {reset.Value} strings from language packs.");
+        Toasts.Success(T[LocalizeStrings.Languages.Restored, reset.Value]);
     }
 
     private async Task ImportAsync(InputFileChangeEventArgs args)
@@ -203,7 +233,7 @@ public partial class Languages
         var file = args.File;
         if (file.Size > 2 * 1024 * 1024)
         {
-            Toasts.Error("That file is larger than 2 MB.");
+            Toasts.Error(T[LocalizeStrings.Languages.FileTooLarge]);
             return;
         }
 
@@ -221,8 +251,8 @@ public partial class Languages
             }
 
             var result = imported.Value;
-            string created = result.LanguageCreated ? " A new language was added, switched off." : "";
-            Toasts.Success($"Imported {result.Added} new and {result.Updated} updated.{created}");
+            string created = result.LanguageCreated ? T[LocalizeStrings.Languages.LanguageCreated] : "";
+            Toasts.Success(T[LocalizeStrings.Languages.Imported, result.Added, result.Updated, created]);
             await LoadAsync();
         }
         finally

@@ -9,7 +9,8 @@ public sealed class LocalizableStringService(
     ILocalizationCache cache,
     IOptions<LocalizeOptions> options,
     IServiceScopeFactory scopes,
-    ILogger<LocalizableStringService> logger) : ILocalizableStringService
+    ILogger<LocalizableStringService> logger,
+    IStringLocalizer T) : ILocalizableStringService
 {
     /// <inheritdoc/>
     public async Task<Result<IReadOnlyList<ComparativeString>>> ListComparativeAsync(
@@ -75,12 +76,12 @@ public sealed class LocalizableStringService(
 
         if (key.Length == 0)
         {
-            return Result.Invalid(new ValidationError(nameof(key), "A key is required."));
+            return Result.Invalid(new ValidationError(nameof(key), T[LocalizeStrings.Errors.KeyRequired]));
         }
 
         if (key.Length > Constants.MaxLengths.TextKey)
         {
-            return Result.Invalid(new ValidationError(nameof(key), "That key is too long."));
+            return Result.Invalid(new ValidationError(nameof(key), T[LocalizeStrings.Errors.KeyTooLong]));
         }
 
         var existing = await FindRowAsync(current, culture, key, cancellationToken);
@@ -88,7 +89,7 @@ public sealed class LocalizableStringService(
         {
             if (culture.Length == 0)
             {
-                return Result.Invalid(new ValidationError(nameof(value), "The default text can't be empty. Delete the key instead."));
+                return Result.Invalid(new ValidationError(nameof(value), T[LocalizeStrings.Errors.DefaultEmpty]));
             }
 
             if (existing is not null)
@@ -128,7 +129,7 @@ public sealed class LocalizableStringService(
         var existing = await FindRowAsync(current, culture, key.Trim(), cancellationToken);
         if (existing is null)
         {
-            return Result.NotFound("That string is not stored.");
+            return Result.NotFound(T[LocalizeStrings.Errors.NotStored]);
         }
 
         await strings.DeleteAsync(existing, ContextOptions.ForCancellationToken(cancellationToken));
@@ -169,13 +170,13 @@ public sealed class LocalizableStringService(
     {
         if (!JsonLocalizationReader.TryRead(json, out string? documentCulture, out var incoming, out string? error))
         {
-            return Result<ImportResult>.Invalid(new ValidationError("file", error ?? "That file could not be read."));
+            return Result<ImportResult>.Invalid(new ValidationError("file", error ?? T[LocalizeStrings.Errors.FileUnreadable]));
         }
 
         string culture = CultureCodes.Normalize(documentCulture ?? cultureCode);
         if (culture.Length > 0 && !CultureCodes.IsKnown(culture))
         {
-            return Result<ImportResult>.Invalid(new ValidationError(nameof(cultureCode), "That is not a known culture code."));
+            return Result<ImportResult>.Invalid(new ValidationError(nameof(cultureCode), T[LocalizeStrings.Errors.UnknownCulture]));
         }
 
         string current = CurrentScope();

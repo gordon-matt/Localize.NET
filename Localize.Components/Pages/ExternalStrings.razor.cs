@@ -50,18 +50,24 @@ public partial class ExternalStrings
 
     private string ReferenceLabel => list is null ? "" : LanguageName(list.ReferenceCulture);
 
-    private string Title => list is null ? "External strings" : $"{CultureLabel} · {list.FolderName}";
+    private string Title => list is null
+        ? T[LocalizeStrings.Files.Title]
+        : T[LocalizeStrings.Files.Heading, CultureLabel, list.FolderName];
 
     private string Description => list is null
         ? ""
         : IsReference
-            ? "This is the language other files are compared with. A missing row is a key this file does not have."
-            : "A missing row is a key this language's file does not have. Saving writes that file.";
+            ? T[LocalizeStrings.Files.ReferenceDescription]
+            : T[LocalizeStrings.Files.OtherDescription];
 
     private string BackHref => LocalizeRoutes.ExternalFolder(FolderId);
 
     private string EmptyTitle =>
-        missingOnly ? "Nothing is missing" : string.IsNullOrWhiteSpace(search) ? "No strings yet" : "Nothing matches";
+        missingOnly
+            ? T[LocalizeStrings.Files.NothingMissing]
+            : string.IsNullOrWhiteSpace(search)
+                ? T[LocalizeStrings.Editor.NoneTitle]
+                : T[LocalizeStrings.Editor.NothingMatches];
 
     private bool ShowFile =>
         list is not null && list.Strings.Select(row => row.Template).Distinct(StringComparer.Ordinal).Skip(1).Any();
@@ -164,7 +170,7 @@ public partial class ExternalStrings
         }
 
         selected = null;
-        Toasts.Success("String saved.");
+        Toasts.Success(T[LocalizeStrings.Editor.Saved]);
         loadedFor = null;
         await OnParametersSetAsync();
     }
@@ -203,6 +209,6 @@ public partial class ExternalStrings
         return Task.CompletedTask;
     }
 
-    private static string LanguageName(string culture) =>
-        culture.Length == 0 ? "Default" : CultureCodes.DisplayName(culture);
+    private string LanguageName(string culture) =>
+        culture.Length == 0 ? T[LocalizeStrings.Common.Default] : CultureCodes.DisplayName(culture);
 }

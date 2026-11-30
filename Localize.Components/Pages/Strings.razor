@@ -5,39 +5,39 @@
 
 <PageHeader Title="@Title" Icon="globe" Description="@Description">
     <Actions>
-        <a class="nf-icon-button" href="@LocalizeRoutes.Languages" title="Back" aria-label="Back">
-            <Icon Name="arrow-left" alt="Back" />
+        <a class="nf-icon-button" href="@LocalizeRoutes.Languages" title="@T[LocalizeStrings.Common.Back]" aria-label="@T[LocalizeStrings.Common.Back]">
+            <Icon Name="arrow-left" alt="@T[LocalizeStrings.Common.Back]" />
         </a>
-        <a class="nf-icon-button" href="@ExportHref" download title="Export" aria-label="Export" data-enhance-nav="false" onclick="event.stopPropagation()">
-            <Icon Name="download" alt="Export" />
+        <a class="nf-icon-button" href="@ExportHref" download title="@T[LocalizeStrings.Common.Export]" aria-label="@T[LocalizeStrings.Common.Export]" data-enhance-nav="false" onclick="event.stopPropagation()">
+            <Icon Name="download" alt="@T[LocalizeStrings.Common.Export]" />
         </a>
     </Actions>
 </PageHeader>
 
 @if (loading)
 {
-    <p class="nf-muted">Loading.</p>
+    <p class="nf-muted">@T[LocalizeStrings.Common.Loading]</p>
 }
 else if (denied)
 {
-    <EmptyState Icon="alert" Title="You can't edit strings" Description="Sign in with a role that is allowed to edit them." />
+    <EmptyState Icon="alert" Title="@T[LocalizeStrings.Editor.DeniedTitle]" Description="@T[LocalizeStrings.Editor.DeniedBody]" />
 }
 else if (loadError is not null)
 {
-    <EmptyState Icon="alert" Title="The strings could not be read" Description="@loadError" />
+    <EmptyState Icon="alert" Title="@T[LocalizeStrings.Editor.LoadFailed]" Description="@loadError" />
 }
 else
 {
-    <SearchField Value="@search" ValueChanged="OnSearch" Placeholder="Search keys and text" Shortcut="true" />
+    <SearchField Value="@search" ValueChanged="OnSearch" Placeholder="@T[LocalizeStrings.Editor.Search]" Shortcut="true" />
 
     @if (filtered.Count == 0)
     {
-        <EmptyState Icon="search" Title="@(string.IsNullOrWhiteSpace(search) ? "No strings yet" : "Nothing matches")">
+        <EmptyState Icon="search" Title="@(string.IsNullOrWhiteSpace(search) ? T[LocalizeStrings.Editor.NoneTitle] : T[LocalizeStrings.Editor.NothingMatches])">
             @if (string.IsNullOrWhiteSpace(search))
             {
-                <p>Add a language pack, a JSON or RESX file, or turn on missing-key tracking and render a page.</p>
-                <a class="nf-icon-button" href="@LocalizeRoutes.Languages" title="Back to languages" aria-label="Back to languages">
-                    <Icon Name="arrow-left" alt="Back to languages" />
+                <p>@T[LocalizeStrings.Editor.NoneBody]</p>
+                <a class="nf-icon-button" href="@LocalizeRoutes.Languages" title="@T[LocalizeStrings.Editor.BackToLanguages]" aria-label="@T[LocalizeStrings.Editor.BackToLanguages]">
+                    <Icon Name="arrow-left" alt="@T[LocalizeStrings.Editor.BackToLanguages]" />
                 </a>
             }
         </EmptyState>
@@ -47,14 +47,14 @@ else
         <Table>
             <thead>
                 <tr>
-                    <th>Key</th>
+                    <th>@T[LocalizeStrings.Common.Key]</th>
                     @if (IsInvariant)
                     {
-                        <th>Default text</th>
+                        <th>@T[LocalizeStrings.Editor.DefaultText]</th>
                     }
                     else
                     {
-                        <th>Default</th>
+                        <th>@T[LocalizeStrings.Common.Default]</th>
                         <th>@CultureLabel</th>
                     }
                     <th class="nf-cell-actions"></th>
@@ -79,14 +79,14 @@ else
                                 }
                                 else
                                 {
-                                    <span class="nf-muted">Falls back</span>
+                                    <span class="nf-muted">@T[LocalizeStrings.Editor.FallsBack]</span>
                                 }
                             </td>
                         }
                         <td class="nf-cell-actions">
                             <span class="nf-row-actions">
-                                <button type="button" class="nf-icon-button" title="Edit" aria-label="Edit" @onclick="() => Edit(row)">
-                                    <Icon Name="edit" alt="Edit" />
+                                <button type="button" class="nf-icon-button" title="@T[LocalizeStrings.Common.Edit]" aria-label="@T[LocalizeStrings.Common.Edit]" @onclick="() => Edit(row)">
+                                    <Icon Name="edit" alt="@T[LocalizeStrings.Common.Edit]" />
                                 </button>
                             </span>
                         </td>
@@ -107,13 +107,13 @@ else
 {
     <Drawer Title="@selected.Key" Open="true" Scrim="true" OnClose="CloseEditor" Width="36rem">
         <Actions>
-            <button type="button" class="nf-icon-button nf-button-primary" title="Save" aria-label="Save" @onclick="SaveAsync" disabled="@busy">
-                <Icon Name="save" alt="Save" />
+            <button type="button" class="nf-icon-button nf-button-primary" title="@T[LocalizeStrings.Common.Save]" aria-label="@T[LocalizeStrings.Common.Save]" @onclick="SaveAsync" disabled="@busy">
+                <Icon Name="save" alt="@T[LocalizeStrings.Common.Save]" />
             </button>
             @if (selected.IsStored)
             {
-                <button type="button" class="nf-icon-button nf-danger-hover" title="Delete" aria-label="Delete" @onclick="DeleteAsync" disabled="@busy">
-                    <Icon Name="trash" alt="Delete" />
+                <button type="button" class="nf-icon-button nf-danger-hover" title="@T[LocalizeStrings.Common.Delete]" aria-label="@T[LocalizeStrings.Common.Delete]" @onclick="DeleteAsync" disabled="@busy">
+                    <Icon Name="trash" alt="@T[LocalizeStrings.Common.Delete]" />
                 </button>
             }
         </Actions>
@@ -124,15 +124,15 @@ else
         }
         @if (!IsInvariant)
         {
-            <Field Label="Default text">
-                <p>@(string.IsNullOrEmpty(selected.InvariantValue) ? "No default text." : selected.InvariantValue)</p>
+            <Field Label="@T[LocalizeStrings.Editor.DefaultText]">
+                <p>@(string.IsNullOrEmpty(selected.InvariantValue) ? T[LocalizeStrings.Common.NoDefault] : selected.InvariantValue)</p>
             </Field>
         }
-        <Field Label="@(IsInvariant ? "Default text" : CultureLabel)" For="translation">
+        <Field Label="@(IsInvariant ? T[LocalizeStrings.Editor.DefaultText] : CultureLabel)" For="translation">
             <InputTextArea id="translation" class="nf-textarea" @bind-Value="draft" />
             @if (!IsInvariant)
             {
-                <span class="nf-hint">Leave this empty to drop the database copy and fall back. Text from a language pack, JSON file, or RESX stays where it is.</span>
+                <span class="nf-hint">@T[LocalizeStrings.Editor.EmptyHint]</span>
             }
         </Field>
         </ChildContent>

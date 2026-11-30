@@ -132,12 +132,44 @@ public class LocalizationServiceTests
         Assert.False(french.IsEnabled);
     }
 
+    [Fact]
+    public async Task Pack_languages_offer_a_culture_until_it_is_added()
+    {
+        await using var database = new TestDatabase(services => services.AddSingleton<ILanguagePack, FrenchLibraryPack>());
+        using var scope = database.Services.CreateScope();
+        var languages = scope.ServiceProvider.GetRequiredService<ILanguageService>();
+
+        var shipped = await languages.ListPackLanguagesAsync();
+        Assert.True(shipped.IsSuccess);
+        var finnish = Assert.Single(shipped.Value, pack => pack.CultureCode == "fi");
+        Assert.Equal(2, finnish.KeyCount);
+        Assert.False(finnish.IsRightToLeft);
+        string library = Assert.Single(finnish.Libraries);
+        Assert.Equal("Localize.Tests", library);
+        Assert.DoesNotContain("Version", library, StringComparison.Ordinal);
+        Assert.Contains(shipped.Value, pack => pack.CultureCode == "fr-FR" && pack.Libraries.Contains("Localize.Components"));
+
+        var saved = await languages.SaveAsync(new LanguageForm
+        {
+            Name = finnish.Name,
+            CultureCode = finnish.CultureCode,
+            IsRightToLeft = finnish.IsRightToLeft,
+            IsEnabled = true,
+        });
+        Assert.True(saved.IsSuccess);
+        Assert.True(saved.Value.IsEnabled);
+
+        shipped = await languages.ListPackLanguagesAsync();
+        Assert.True(shipped.IsSuccess);
+        Assert.DoesNotContain(shipped.Value, pack => pack.CultureCode == "fi");
+    }
+
     private sealed class TestDatabase : IAsyncDisposable
     {
         private readonly string directory = Path.Combine(Path.GetTempPath(), "localize-tests", Guid.NewGuid().ToString("N"));
         private readonly ServiceProvider provider;
 
-        public TestDatabase()
+        public TestDatabase(Action<IServiceCollection>? configure = null)
         {
             Directory.CreateDirectory(directory);
             var services = new ServiceCollection();
@@ -149,6 +181,7 @@ public class LocalizationServiceTests
                 options.TrackMissingKeys = false;
             });
             services.AddSingleton<ILanguagePack, SamplePack>();
+            configure?.Invoke(services);
             services.AddLocalizeSqlite($"Data Source={Path.Combine(directory, "localize.db")}");
             provider = services.BuildServiceProvider();
 
@@ -170,6 +203,17 @@ public class LocalizationServiceTests
                 // SQLite can keep the file open for a moment. The temp folder is unique.
             }
         }
+    }
+
+    private sealed class FrenchLibraryPack : ILanguagePack
+    {
+        public string? CultureCode => "fi";
+
+        public IDictionary<string, string> LocalizedStrings { get; } = new Dictionary<string, string>
+        {
+            ["Library/Inbox.Title"] = "Boîte",
+            ["Library/Empty"] = "Vide",
+        };
     }
 
     private sealed class SamplePack : ILanguagePack

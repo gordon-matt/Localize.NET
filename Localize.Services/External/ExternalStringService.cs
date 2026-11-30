@@ -10,7 +10,8 @@ public sealed class ExternalStringService(
     IRepository<ExternalString> strings,
     ILocalizationScope scope,
     IServiceProvider services,
-    ILogger<ExternalStringService> logger) : IExternalStringService
+    ILogger<ExternalStringService> logger,
+    IStringLocalizer T) : IExternalStringService
 {
     private static readonly ConcurrentDictionary<string, SemaphoreSlim> Gates = new(StringComparer.OrdinalIgnoreCase);
 
@@ -45,24 +46,24 @@ public sealed class ExternalStringService(
     {
         if (string.IsNullOrWhiteSpace(path))
         {
-            return Result<ExternalFolderModel>.Invalid(new ValidationError(nameof(path), "Enter the folder path."));
+            return Result<ExternalFolderModel>.Invalid(new ValidationError(nameof(path), T[LocalizeStrings.Errors.EnterPath]));
         }
 
         string? full = Resolve(path);
         if (full is null)
         {
-            return Result<ExternalFolderModel>.Invalid(new ValidationError(nameof(path), "That folder path is not valid."));
+            return Result<ExternalFolderModel>.Invalid(new ValidationError(nameof(path), T[LocalizeStrings.Errors.PathInvalid]));
         }
 
         if (!Directory.Exists(full))
         {
-            return Result<ExternalFolderModel>.Invalid(new ValidationError(nameof(path), "That folder does not exist."));
+            return Result<ExternalFolderModel>.Invalid(new ValidationError(nameof(path), T[LocalizeStrings.Errors.PathMissing]));
         }
 
         string stored = StorePath(path);
         if (stored.Length > Constants.MaxLengths.Path)
         {
-            return Result<ExternalFolderModel>.Invalid(new ValidationError(nameof(path), "That folder path is too long."));
+            return Result<ExternalFolderModel>.Invalid(new ValidationError(nameof(path), T[LocalizeStrings.Errors.PathTooLong]));
         }
 
         string current = CurrentScope();
@@ -73,43 +74,43 @@ public sealed class ExternalStringService(
         });
         if (existing.Any(folder => SamePath(folder.Path, full)))
         {
-            return Result<ExternalFolderModel>.Invalid(new ValidationError(nameof(path), "That folder is already listed."));
+            return Result<ExternalFolderModel>.Invalid(new ValidationError(nameof(path), T[LocalizeStrings.Errors.AlreadyListed]));
         }
 
         if (!ExternalJsonFiles.TryRead(full, out var disk, out string? error) || disk is null)
         {
-            return Result<ExternalFolderModel>.Invalid(new ValidationError(nameof(path), error ?? "That folder could not be read."));
+            return Result<ExternalFolderModel>.Invalid(new ValidationError(nameof(path), error ?? T[LocalizeStrings.Errors.FolderUnreadable]));
         }
 
         if (disk.Files.Count == 0)
         {
             return Result<ExternalFolderModel>.Invalid(new ValidationError(
                 nameof(path),
-                "That folder has no language files. Use a file named for a culture, such as fr.json or fr/translations.json."));
+                T[LocalizeStrings.Errors.NoLanguageFiles]));
         }
 
         foreach (var entry in disk.Entries)
         {
             if (entry.RelativePath.Length > Constants.MaxLengths.RelativePath)
             {
-                return Result<ExternalFolderModel>.Invalid(new ValidationError(nameof(path), $"The path {entry.RelativePath} is too long."));
+                return Result<ExternalFolderModel>.Invalid(new ValidationError(nameof(path), T[LocalizeStrings.Errors.EntryPathTooLong, entry.RelativePath]));
             }
 
             if (entry.Key.Length > Constants.MaxLengths.TextKey || entry.KeyPath.Length > Constants.MaxLengths.KeyPath)
             {
-                return Result<ExternalFolderModel>.Invalid(new ValidationError(nameof(path), $"A key in {entry.RelativePath} is too long."));
+                return Result<ExternalFolderModel>.Invalid(new ValidationError(nameof(path), T[LocalizeStrings.Errors.EntryKeyTooLong, entry.RelativePath]));
             }
         }
 
         string folderName = string.IsNullOrWhiteSpace(name) ? new DirectoryInfo(full).Name : name.Trim();
         if (string.IsNullOrWhiteSpace(folderName))
         {
-            folderName = "Folder";
+            folderName = T[LocalizeStrings.Common.FolderWord];
         }
 
         if (folderName.Length > Constants.MaxLengths.Name)
         {
-            return Result<ExternalFolderModel>.Invalid(new ValidationError(nameof(name), "That name is too long."));
+            return Result<ExternalFolderModel>.Invalid(new ValidationError(nameof(name), T[LocalizeStrings.Errors.NameTooLong]));
         }
 
         var options = ContextOptions.ForCancellationToken(cancellationToken);
@@ -133,7 +134,7 @@ public sealed class ExternalStringService(
             logger.LogError(ex, "Could not copy the original strings for {Path}.", stored);
             await strings.DeleteAsync(row => row.FolderId == inserted.Id, options);
             await folders.DeleteAsync(inserted, options);
-            return Result<ExternalFolderModel>.Invalid(new ValidationError(nameof(path), "The original strings could not be saved."));
+            return Result<ExternalFolderModel>.Invalid(new ValidationError(nameof(path), T[LocalizeStrings.Errors.OriginalsFailed]));
         }
 
         logger.LogInformation("Added external folder {Name} at {Path} with {Count} strings.", folderName, stored, rows.Count);
@@ -207,7 +208,7 @@ public sealed class ExternalStringService(
         string culture = NormalizeCulture(cultureCode);
         if (!IsSafeCulture(culture))
         {
-            return Result.NotFound("That language is not in this folder.");
+            return Result.NotFound(T[LocalizeStrings.Errors.LanguageMissing]);
         }
 
         var catalog = await LoadCatalogAsync(found.Value, cancellationToken);
@@ -218,7 +219,7 @@ public sealed class ExternalStringService(
 
         if (!catalog.Value.Cultures.Contains(culture))
         {
-            return Result.NotFound("That language is not in this folder.");
+            return Result.NotFound(T[LocalizeStrings.Errors.LanguageMissing]);
         }
 
         found.Value.DefaultCulture = culture;
@@ -241,7 +242,7 @@ public sealed class ExternalStringService(
         string culture = NormalizeCulture(cultureCode);
         if (!IsSafeCulture(culture))
         {
-            return Result<ExternalStringList>.NotFound("That language is not in this folder.");
+            return Result<ExternalStringList>.NotFound(T[LocalizeStrings.Errors.LanguageMissing]);
         }
 
         var catalog = await LoadCatalogAsync(found.Value, cancellationToken);
@@ -252,7 +253,7 @@ public sealed class ExternalStringService(
 
         if (!catalog.Value.Cultures.Contains(culture))
         {
-            return Result<ExternalStringList>.NotFound("That language is not in this folder.");
+            return Result<ExternalStringList>.NotFound(T[LocalizeStrings.Errors.LanguageMissing]);
         }
 
         string reference = ChooseReference(catalog.Value, found.Value.DefaultCulture);
@@ -288,13 +289,13 @@ public sealed class ExternalStringService(
         string culture = NormalizeCulture(cultureCode);
         if (!IsSafeCulture(culture))
         {
-            return Result.NotFound("That language is not in this folder.");
+            return Result.NotFound(T[LocalizeStrings.Errors.LanguageMissing]);
         }
 
         string? root = Resolve(found.Value.Path);
         if (root is null)
         {
-            return Result.Invalid(new ValidationError(nameof(folderId), "That folder path is not valid."));
+            return Result.Invalid(new ValidationError(nameof(folderId), T[LocalizeStrings.Errors.PathInvalid]));
         }
 
         return await WithFolderAsync(root, async () =>
@@ -307,12 +308,12 @@ public sealed class ExternalStringService(
 
             if (!catalog.Value.Cultures.Contains(culture))
             {
-                return Result.NotFound("That language is not in this folder.");
+                return Result.NotFound(T[LocalizeStrings.Errors.LanguageMissing]);
             }
 
             if (!catalog.Value.Keys.TryGetValue(template + "\n" + keyPath, out var key))
             {
-                return Result.NotFound("That string is not in this folder.");
+                return Result.NotFound(T[LocalizeStrings.Errors.StringMissing]);
             }
 
             string? relative = catalog.Value.Files.TryGetValue(culture + "\n" + key.Template, out string? known)
@@ -320,7 +321,7 @@ public sealed class ExternalStringService(
                 : ExternalJsonFiles.Apply(key.Template, culture);
             if (relative is null)
             {
-                return Result.Invalid(new ValidationError(nameof(cultureCode), "That is not a known culture code."));
+                return Result.Invalid(new ValidationError(nameof(cultureCode), T[LocalizeStrings.Errors.UnknownCulture]));
             }
 
             string? failure = ExternalJsonFiles.Write(root, relative, key.Segments, value);
@@ -346,7 +347,7 @@ public sealed class ExternalStringService(
         string? root = Resolve(found.Value.Path);
         if (root is null)
         {
-            return Result.Invalid(new ValidationError(nameof(folderId), "That folder path is not valid."));
+            return Result.Invalid(new ValidationError(nameof(folderId), T[LocalizeStrings.Errors.PathInvalid]));
         }
 
         var rows = await LoadRowsAsync(folderId, cancellationToken);
@@ -375,7 +376,7 @@ public sealed class ExternalStringService(
 
             if (!ExternalJsonFiles.TryRead(root, out var disk, out string? error) || disk is null)
             {
-                return Task.FromResult(Result.Invalid(new ValidationError("file", error ?? "That folder could not be read.")));
+                return Task.FromResult(Result.Invalid(new ValidationError("file", error ?? T[LocalizeStrings.Errors.FolderUnreadable])));
             }
 
             foreach (string file in disk.Files)
@@ -408,7 +409,7 @@ public sealed class ExternalStringService(
         {
             if (!ExternalJsonFiles.TryRead(root, out var disk, out string? error) || disk is null)
             {
-                return Result<Catalog>.Invalid(new ValidationError("path", error ?? "That folder could not be read."));
+                return Result<Catalog>.Invalid(new ValidationError("path", error ?? T[LocalizeStrings.Errors.FolderUnreadable]));
             }
 
             AddDisk(catalog, disk);
@@ -437,7 +438,7 @@ public sealed class ExternalStringService(
         });
 
         return folder is null
-            ? Result<ExternalFolder>.NotFound("That folder is not listed.")
+            ? Result<ExternalFolder>.NotFound(T[LocalizeStrings.Errors.FolderMissing])
             : Result<ExternalFolder>.Success(folder);
     }
 
@@ -607,8 +608,8 @@ public sealed class ExternalStringService(
         _ => 3,
     };
 
-    private static string LanguageName(string culture) =>
-        culture.Length == 0 ? "Default" : CultureCodes.DisplayName(culture);
+    private string LanguageName(string culture) =>
+        culture.Length == 0 ? T[LocalizeStrings.Common.Default] : CultureCodes.DisplayName(culture);
 
     private static string NormalizeCulture(string? cultureCode)
     {

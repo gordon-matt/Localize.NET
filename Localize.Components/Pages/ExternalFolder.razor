@@ -4,50 +4,50 @@
 
 <PageHeader Title="@Title" Icon="globe" Description="@Description">
     <Actions>
-        <a class="nf-icon-button" href="@LocalizeRoutes.External" title="Back" aria-label="Back">
-            <Icon Name="arrow-left" alt="Back" />
+        <a class="nf-icon-button" href="@LocalizeRoutes.External" title="@T[LocalizeStrings.Common.Back]" aria-label="@T[LocalizeStrings.Common.Back]">
+            <Icon Name="arrow-left" alt="@T[LocalizeStrings.Common.Back]" />
         </a>
     </Actions>
 </PageHeader>
 
 @if (loading)
 {
-    <p class="nf-muted">Loading.</p>
+    <p class="nf-muted">@T[LocalizeStrings.Common.Loading]</p>
 }
 else if (denied)
 {
-    <EmptyState Icon="alert" Title="You can't manage external files" Description="Sign in with a role that is allowed to edit them." />
+    <EmptyState Icon="alert" Title="@T[LocalizeStrings.External.DeniedTitle]" Description="@T[LocalizeStrings.External.DeniedBody]" />
 }
 else if (loadError is not null)
 {
-    <EmptyState Icon="alert" Title="The folder could not be read" Description="@loadError" />
+    <EmptyState Icon="alert" Title="@T[LocalizeStrings.Folder.LoadFailed]" Description="@loadError" />
 }
 else if (detail is not null)
 {
     <p class="nf-mono">@detail.Path</p>
     @if (!detail.OnDisk)
     {
-        <p class="nf-hint">This folder is not on disk. Reset recreates the files from the saved originals.</p>
+        <p class="nf-hint">@T[LocalizeStrings.Folder.NotOnDisk]</p>
     }
 
     @if (detail.Languages.Count == 0)
     {
-        <EmptyState Icon="globe" Title="No languages in this folder" />
+        <EmptyState Icon="globe" Title="@T[LocalizeStrings.Folder.NoneTitle]" />
     }
     else
     {
         <div class="lz-grid-actions">
-            <button type="button" class="nf-icon-button" title="Reset to default" aria-label="Reset to default" @onclick="ResetAsync" disabled="@busy">
-                <Icon Name="refresh" alt="Reset to default" />
+            <button type="button" class="nf-icon-button" title="@T[LocalizeStrings.Folder.ResetToDefault]" aria-label="@T[LocalizeStrings.Folder.ResetToDefault]" @onclick="ResetAsync" disabled="@busy">
+                <Icon Name="refresh" alt="@T[LocalizeStrings.Folder.ResetToDefault]" />
             </button>
         </div>
         <Table>
             <thead>
                 <tr>
-                    <th>Language</th>
-                    <th>Culture</th>
-                    <th>Translated</th>
-                    <th>Missing</th>
+                    <th>@T[LocalizeStrings.Folder.Language]</th>
+                    <th>@T[LocalizeStrings.Languages.Culture]</th>
+                    <th>@T[LocalizeStrings.Folder.Translated]</th>
+                    <th>@T[LocalizeStrings.Common.Missing]</th>
                     <th class="nf-cell-actions"></th>
                 </tr>
             </thead>
@@ -56,13 +56,13 @@ else if (detail is not null)
                 {
                     <tr>
                         <td>@language.Name</td>
-                        <td class="nf-mono">@(language.CultureCode.Length == 0 ? "default" : language.CultureCode)</td>
+                        <td class="nf-mono">@(language.CultureCode.Length == 0 ? T[LocalizeStrings.Common.DefaultCode] : language.CultureCode)</td>
                         <td>@language.Translated</td>
                         <td>@language.Missing</td>
                         <td class="nf-cell-actions">
                             <span class="nf-row-actions">
-                                <a class="nf-icon-button" href="@LocalizeRoutes.ExternalStringsFor(detail.Id, language.CultureCode)" title="Strings" aria-label="Strings">
-                                    <Icon Name="translate" alt="Strings" />
+                                <a class="nf-icon-button" href="@LocalizeRoutes.ExternalStringsFor(detail.Id, language.CultureCode)" title="@T[LocalizeStrings.Common.Strings]" aria-label="@T[LocalizeStrings.Common.Strings]">
+                                    <Icon Name="translate" alt="@T[LocalizeStrings.Common.Strings]" />
                                 </a>
                             </span>
                         </td>

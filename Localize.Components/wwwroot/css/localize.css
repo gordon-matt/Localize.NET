@@ -51,6 +51,20 @@ html[data-theme] .nf-textarea::placeholder {
     filter: brightness(1.07);
 }
 
+.lz-packs {
+    margin-top: 1.75rem;
+}
+
+.lz-packs h2 {
+    margin: 0 0 0.25rem;
+    font-size: 1.05rem;
+}
+
+.lz-packs td .nf-mono {
+    display: block;
+    margin-top: 0.15rem;
+}
+
 .lz-grid-actions {
     display: flex;
     justify-content: flex-end;

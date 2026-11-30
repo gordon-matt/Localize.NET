@@ -44,13 +44,15 @@ public partial class Strings
 
     private bool IsInvariant => CultureCodes.IsInvariant(CultureCode);
 
-    private string CultureLabel => IsInvariant ? "Default" : CultureCodes.DisplayName(CultureCodes.Normalize(CultureCode));
+    private string CultureLabel => IsInvariant ? T[LocalizeStrings.Common.Default] : CultureCodes.DisplayName(CultureCodes.Normalize(CultureCode));
 
-    private string Title => IsInvariant ? "Default strings" : $"{CultureLabel} strings";
+    private string Title => IsInvariant
+        ? T[LocalizeStrings.Editor.DefaultTitle]
+        : T[LocalizeStrings.Editor.CultureTitle, CultureLabel];
 
     private string Description => IsInvariant
-        ? "This text is used when a culture has no translation of its own."
-        : "A blank translation falls back to the default, then to a parent culture.";
+        ? T[LocalizeStrings.Editor.DefaultDescription]
+        : T[LocalizeStrings.Editor.CultureDescription];
 
     private string ExportHref => $"{LocalizeRoutes.Export}/{(IsInvariant ? "invariant" : CultureCodes.Normalize(CultureCode))}";
 
@@ -136,7 +138,7 @@ public partial class Strings
         }
 
         selected = null;
-        Toasts.Success("String saved.");
+        Toasts.Success(T[LocalizeStrings.Editor.Saved]);
         loadedFor = null;
         await OnParametersSetAsync();
     }
@@ -149,11 +151,9 @@ public partial class Strings
         }
 
         bool confirmed = await Dialogs.ConfirmAsync(
-            "Delete this string?",
-            IsInvariant
-                ? "The key is removed for the default culture."
-                : "This culture will fall back to the default text.",
-            "Delete",
+            T[LocalizeStrings.Editor.DeleteTitle],
+            IsInvariant ? T[LocalizeStrings.Editor.DeleteDefault] : T[LocalizeStrings.Editor.DeleteCulture],
+            T[LocalizeStrings.Common.Delete],
             isDestructive: true);
 
         if (!confirmed)
@@ -171,7 +171,7 @@ public partial class Strings
         }
 
         selected = null;
-        Toasts.Success("String deleted.");
+        Toasts.Success(T[LocalizeStrings.Editor.Deleted]);
         loadedFor = null;
         await OnParametersSetAsync();
     }

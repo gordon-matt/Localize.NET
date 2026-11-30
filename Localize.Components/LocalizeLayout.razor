@@ -1,5 +1,6 @@
 @inherits LayoutComponentBase
 @layout ShellLayout
 
-<link rel="stylesheet" href="@Assets["css/localize.css"]" />
+@* Spelled out. Inside a class library, Assets["css/localize.css"] resolves against the host and the request becomes /css/localize.css. *@
+<link rel="stylesheet" href="_content/Localize.Components/css/localize.css" />
 @Body

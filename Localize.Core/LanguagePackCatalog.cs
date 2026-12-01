@@ -5,10 +5,10 @@ public static class LanguagePackCatalog
 {
     /// <summary>
     /// Cultures with a language pack, not including the invariant culture.
-    /// A culture .NET does not know is omitted. Names follow the current UI culture.
+    /// A culture .NET does not know is omitted. Each name is that culture's own native name.
     /// </summary>
     /// <param name="registered">Packs the host registered in dependency injection. Marked packs are included as well.</param>
-    /// <returns>The cultures, ordered by display name. Empty when every pack is invariant or unknown.</returns>
+    /// <returns>The cultures, ordered by native name. Empty when every pack is invariant or unknown.</returns>
     public static IReadOnlyList<CultureChoice> Cultures(IEnumerable<ILanguagePack>? registered = null)
     {
         PackAssembly.DiscoverLoaded();
@@ -23,8 +23,8 @@ public static class LanguagePackCatalog
         }
 
         return codes
-            .Select(code => new CultureChoice(code, CultureCodes.DisplayName(code)))
-            .OrderBy(choice => choice.DisplayName, StringComparer.CurrentCultureIgnoreCase)
+            .Select(code => new CultureChoice(code, CultureCodes.NativeName(code)))
+            .OrderBy(choice => choice.DisplayName, StringComparer.InvariantCultureIgnoreCase)
             .ToArray();
     }
 }

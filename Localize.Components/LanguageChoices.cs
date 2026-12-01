@@ -10,7 +10,10 @@ public static class LanguageChoices
     /// </summary>
     /// <param name="services">The request services.</param>
     /// <param name="cancellationToken">A token that can cancel the database query.</param>
-    /// <returns>The languages, ordered as the database stored them, or by display name for packs.</returns>
+    /// <returns>
+    /// The languages, each named in its own language. Database languages keep their stored order.
+    /// Pack languages are ordered by that native name.
+    /// </returns>
     public static async Task<IReadOnlyList<CultureChoice>> ListAsync(
         IServiceProvider services,
         CancellationToken cancellationToken = default)
@@ -22,7 +25,9 @@ public static class LanguageChoices
             var enabled = await source.ListEnabledAsync(cancellationToken);
             if (enabled is not null)
             {
-                return enabled;
+                return enabled
+                    .Select(x => new CultureChoice(x.Code, CultureCodes.NativeName(x.Code)))
+                    .ToArray();
             }
         }
 

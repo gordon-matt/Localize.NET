@@ -17,6 +17,29 @@ public class LanguageChoiceTests
 
         var only = Assert.Single(listed);
         Assert.Equal("fr-FR", only.Code);
+        Assert.Equal("français (France)", only.DisplayName);
+    }
+
+    [Fact]
+    public async Task Pack_names_stay_in_each_cultures_own_language()
+    {
+        Assembly.Load(new AssemblyName("Localize.Admin"));
+        var services = new ServiceCollection();
+        await using var provider = services.BuildServiceProvider();
+        var previous = CultureInfo.CurrentUICulture;
+        try
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("vi");
+            var listed = await LanguageChoices.ListAsync(provider);
+
+            Assert.Equal("Deutsch (Deutschland)", Assert.Single(listed, choice => choice.Code == "de-DE").DisplayName);
+            Assert.Equal("English", Assert.Single(listed, choice => choice.Code == "en").DisplayName);
+            Assert.Equal("Tiếng Việt", Assert.Single(listed, choice => choice.Code == "vi").DisplayName);
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = previous;
+        }
     }
 
     [Fact]

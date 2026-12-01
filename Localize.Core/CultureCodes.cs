@@ -94,20 +94,18 @@ public static class CultureCodes
         }
     }
 
-    /// <summary>The name shown for a culture. An unknown code is returned unchanged.</summary>
+    /// <summary>The name shown for a culture in the current UI culture. An unknown code is returned unchanged.</summary>
     /// <param name="cultureCode">The culture code. An empty string is the invariant culture.</param>
     /// <returns>The culture's display name, or <paramref name="cultureCode"/> when .NET does not know it.</returns>
-    public static string DisplayName(string cultureCode)
-    {
-        try
-        {
-            return CultureInfo.GetCultureInfo(cultureCode).DisplayName;
-        }
-        catch (CultureNotFoundException)
-        {
-            return cultureCode;
-        }
-    }
+    public static string DisplayName(string cultureCode) => CultureInfo.GetCultureInfo(cultureCode).DisplayName;
+
+    /// <summary>
+    /// The culture's own name, such as <c>English</c> for <c>en</c> and <c>Tiếng Việt</c> for <c>vi</c>.
+    /// It does not change with the current UI culture. An unknown code is returned unchanged.
+    /// </summary>
+    /// <param name="cultureCode">The culture code. An empty string is the invariant culture.</param>
+    /// <returns>The culture's native name, or <paramref name="cultureCode"/> when .NET does not know it.</returns>
+    public static string NativeName(string cultureCode) => CultureInfo.GetCultureInfo(cultureCode).NativeName;
 
     /// <summary>
     /// Returns the top-level neutral cultures (a language with no region), by display name.

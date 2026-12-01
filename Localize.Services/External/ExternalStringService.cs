@@ -293,12 +293,9 @@ public sealed class ExternalStringService(
         }
 
         string? root = Resolve(found.Value.Path);
-        if (root is null)
-        {
-            return Result.Invalid(new ValidationError(nameof(folderId), T[LocalizeStrings.Errors.PathInvalid]));
-        }
-
-        return await WithFolderAsync(root, async () =>
+        return root is null
+            ? Result.Invalid(new ValidationError(nameof(folderId), T[LocalizeStrings.Errors.PathInvalid]))
+            : await WithFolderAsync(root, async () =>
         {
             var catalog = await LoadCatalogAsync(found.Value, cancellationToken);
             if (!catalog.IsSuccess)
@@ -586,19 +583,13 @@ public sealed class ExternalStringService(
         return new ExternalFolderModel(folder.Id, folder.Name, folder.Path, languages, keys);
     }
 
-    private static string ChooseReference(Catalog catalog, string? chosen)
-    {
-        if (chosen is not null && catalog.Cultures.Contains(chosen))
-        {
-            return chosen;
-        }
-
-        return catalog.Cultures
+    private static string ChooseReference(Catalog catalog, string? chosen) => chosen is not null && catalog.Cultures.Contains(chosen)
+            ? chosen
+            : catalog.Cultures
             .OrderBy(LanguageRank)
             .ThenByDescending(culture => catalog.Keys.Values.Count(key => key.Values.ContainsKey(culture)))
             .ThenBy(culture => culture, StringComparer.Ordinal)
             .First();
-    }
 
     private static int LanguageRank(string culture) => culture switch
     {
@@ -611,16 +602,10 @@ public sealed class ExternalStringService(
     private string LanguageName(string culture) =>
         culture.Length == 0 ? T[LocalizeStrings.Common.Default] : CultureCodes.DisplayName(culture);
 
-    private static string NormalizeCulture(string? cultureCode)
-    {
-        if (string.IsNullOrWhiteSpace(cultureCode)
-            || cultureCode.Equals("default", StringComparison.OrdinalIgnoreCase))
-        {
-            return "";
-        }
-
-        return CultureCodes.Normalize(cultureCode);
-    }
+    private static string NormalizeCulture(string? cultureCode) => string.IsNullOrWhiteSpace(cultureCode)
+            || cultureCode.Equals("default", StringComparison.OrdinalIgnoreCase)
+            ? ""
+            : CultureCodes.Normalize(cultureCode);
 
     private static bool IsSafeCulture(string culture) =>
         culture.Length == 0

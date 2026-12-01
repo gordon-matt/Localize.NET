@@ -17,6 +17,7 @@ $Packages = @(
     "Localize.Data.Sqlite"
     "Localize.Services"
     "Localize.Components"
+    "Localize.Admin"
 )
 
 foreach ($Package in $Packages) {

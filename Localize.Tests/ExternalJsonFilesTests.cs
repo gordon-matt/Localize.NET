@@ -6,7 +6,10 @@ public class ExternalJsonFilesTests : IDisposable
 {
     private readonly string root = Path.Combine(Path.GetTempPath(), "localize-external", Guid.NewGuid().ToString("N"));
 
-    public ExternalJsonFilesTests() => Directory.CreateDirectory(root);
+    public ExternalJsonFilesTests()
+    {
+        Directory.CreateDirectory(root);
+    }
 
     public void Dispose() => Directory.Delete(root, recursive: true);
 

@@ -7,15 +7,16 @@ using Localize.Scope;
 using Localize.Strings;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Localization;
 
 namespace Localize;
 
 /// <summary>Registers the string catalog, the localizer, and the storage services once a database factory exists.</summary>
 public static class ServiceCollectionExtensions
 {
-    static ServiceCollectionExtensions() =>
+    static ServiceCollectionExtensions()
+    {
         LanguagePackServiceCollectionExtensions.RegisterCatalog = static (services, configure) => services.AddLocalize(configure);
+    }
 
     extension(IServiceCollection services)
     {
@@ -153,6 +154,7 @@ public static class ServiceCollectionExtensions
         services.Replace(ServiceDescriptor.Singleton<IMissingKeyTracker, DatabaseMissingKeyTracker>());
 
         services.TryAddScoped<ILanguageService, LanguageService>();
+        services.TryAddScoped<IEnabledLanguageSource, EnabledLanguageSource>();
         services.TryAddScoped<ILocalizableStringService, LocalizableStringService>();
         services.TryAddScoped<ILocalizablePropertyService, LocalizablePropertyService>();
         services.TryAddScoped<IExternalStringService, ExternalStringService>();

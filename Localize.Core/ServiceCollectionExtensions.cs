@@ -52,13 +52,10 @@ public static class LanguagePackServiceCollectionExtensions
             TryLoadServices();
         }
 
-        if (RegisterCatalog is null)
-        {
-            throw new InvalidOperationException(
-                "AddLocalize(isLibrary: false) registers the string catalog. Add a reference to Localize.Services.");
-        }
-
-        return RegisterCatalog(services, configure);
+        return RegisterCatalog is null
+            ? throw new InvalidOperationException(
+                "AddLocalize(isLibrary: false) registers the string catalog. Add a reference to Localize.Services.")
+            : RegisterCatalog(services, configure);
     }
 
     private static void TryLoadServices()

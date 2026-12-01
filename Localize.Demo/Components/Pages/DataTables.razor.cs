@@ -81,7 +81,7 @@ public partial class DataTables : IAsyncDisposable
         }
 
         string directory = Path.Combine(webRoot, "lib", "datatables.net-plugins", "i18n");
-        List<string> files = Directory.Exists(directory)
+        var files = Directory.Exists(directory)
             ? Directory.GetFiles(directory, "*.json")
                 .Select(Path.GetFileNameWithoutExtension)
                 .OfType<string>()
@@ -98,7 +98,7 @@ public partial class DataTables : IAsyncDisposable
         }
 
         string language = culture.Split('-', 2)[0];
-        List<string> regional = files
+        var regional = files
             .Where(file => file.StartsWith(language + "-", StringComparison.OrdinalIgnoreCase))
             .ToList();
         if (regional.Count == 1)

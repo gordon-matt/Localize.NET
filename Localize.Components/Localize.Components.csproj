@@ -3,19 +3,18 @@
 	<PropertyGroup>
 		<TargetFramework>net10.0</TargetFramework>
 		<RootNamespace>Localize.Components</RootNamespace>
-		<Description>Blazor admin for Localize. Languages, string editing, external JSON files, import and export.</Description>
-		<PackageTags>localization;i18n;blazor;razor;admin;translation;import-export;netforge</PackageTags>
+		<Description>Language switch for a NetForge shell. Uses enabled database languages when a Localize database is registered, and shipped language packs otherwise. No admin UI.</Description>
+		<PackageTags>localization;i18n;blazor;razor;language;culture;netforge</PackageTags>
 		<AddRazorSupportForMvc>true</AddRazorSupportForMvc>
 	</PropertyGroup>
 
 	<ItemGroup>
 		<FrameworkReference Include="Microsoft.AspNetCore.App" />
 		<PackageReference Include="Heroicsoft.NetForge.Components" />
-		<PackageReference Include="Heroicsoft.NetForge.Results" />
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\Localize.Services\Localize.Services.csproj" />
+		<ProjectReference Include="..\Localize.Core\Localize.Core.csproj" />
 	</ItemGroup>
 
 </Project>

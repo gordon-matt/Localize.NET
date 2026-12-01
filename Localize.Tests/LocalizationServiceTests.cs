@@ -147,7 +147,7 @@ public class LocalizationServiceTests
         string library = Assert.Single(finnish.Libraries);
         Assert.Equal("Localize.Tests", library);
         Assert.DoesNotContain("Version", library, StringComparison.Ordinal);
-        Assert.Contains(shipped.Value, pack => pack.CultureCode == "fr-FR" && pack.Libraries.Contains("Localize.Components"));
+        Assert.Contains(shipped.Value, pack => pack.CultureCode == "fr-FR" && pack.Libraries.Contains("Localize.Admin"));
 
         var saved = await languages.SaveAsync(new LanguageForm
         {

@@ -11,7 +11,7 @@
 	<ItemGroup>
 		<PackageReference Include="Heroicsoft.NetForge.Abstractions" />
 		<PackageReference Include="Heroicsoft.NetForge.Components" />
-		<ProjectReference Include="..\Localize.Components\Localize.Components.csproj" />
+		<ProjectReference Include="..\Localize.Admin\Localize.Admin.csproj" />
 		<ProjectReference Include="..\Localize.Data.Sqlite\Localize.Data.Sqlite.csproj" />
 	</ItemGroup>
 

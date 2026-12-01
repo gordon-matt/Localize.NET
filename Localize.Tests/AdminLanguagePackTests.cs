@@ -1,6 +1,5 @@
 using System.Reflection;
-using Localize.Components.Localization;
-using Localize;
+using Localize.Admin.Localization;
 
 namespace Localize.Tests;
 
@@ -26,7 +25,7 @@ public class AdminLanguagePackTests
             cultures.OrderBy(culture => culture, StringComparer.Ordinal),
             packs.Select(pack => pack.CultureCode).OrderBy(culture => culture, StringComparer.Ordinal));
 
-        var keys = typeof(LocalizeStrings)
+        string[] keys = typeof(LocalizeStrings)
             .GetNestedTypes()
             .SelectMany(type => type.GetFields(BindingFlags.Public | BindingFlags.Static))
             .Where(field => field.IsLiteral && field.FieldType == typeof(string) && field.Name != "Prefix")

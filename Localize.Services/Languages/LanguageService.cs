@@ -223,14 +223,9 @@ public sealed class LanguageService(
 
     private string CurrentScope() => CultureCodes.NormalizeScope(scope.GetScopeId());
 
-    private Result Validate(LanguageForm form, bool creating)
-    {
-        if (creating && string.IsNullOrWhiteSpace(form.CultureCode))
-        {
-            return Result.Invalid(new ValidationError(nameof(form.CultureCode), T[LocalizeStrings.Errors.ChooseCulture]));
-        }
-
-        return creating && !CultureCodes.IsKnown(form.CultureCode)
+    private Result Validate(LanguageForm form, bool creating) => creating && string.IsNullOrWhiteSpace(form.CultureCode)
+            ? Result.Invalid(new ValidationError(nameof(form.CultureCode), T[LocalizeStrings.Errors.ChooseCulture]))
+            : creating && !CultureCodes.IsKnown(form.CultureCode)
             ? Result.Invalid(new ValidationError(nameof(form.CultureCode), T[LocalizeStrings.Errors.UnknownCulture]))
             : creating && CultureCodes.Normalize(form.CultureCode).Length > Constants.MaxLengths.CultureCode
             ? Result.Invalid(new ValidationError(nameof(form.CultureCode), T[LocalizeStrings.Errors.CultureTooLong]))
@@ -239,7 +234,6 @@ public sealed class LanguageService(
             : form.Name.Trim().Length > Constants.MaxLengths.Name
             ? Result.Invalid(new ValidationError(nameof(form.Name), T[LocalizeStrings.Errors.NameTooLong]))
             : Result.Success();
-    }
 
     private sealed class PackBuild
     {

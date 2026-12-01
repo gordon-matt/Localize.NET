@@ -1,0 +1,21 @@
+@if (items.Count > 0)
+{
+    <div class="nf-menu" @onkeydown="OnKeyDown">
+        <button type="button" class="nf-icon-button" title="@Label" aria-label="@Label"
+                aria-haspopup="menu" aria-expanded="@(open ? "true" : "false")" @onclick="Toggle">
+            <Icon Name="translate" Size="18" />
+        </button>
+        @if (open)
+        {
+            <div class="nf-menu-scrim" @onclick="Close"></div>
+            <div class="nf-menu-list" role="menu">
+                @foreach (var language in items)
+                {
+                    <a class="nf-menu-item @(IsCurrent(language.Code) ? "is-active" : null)"
+                       role="menuitem" href="@Href(language.Code)"
+                       aria-current="@(IsCurrent(language.Code) ? "true" : "false")">@language.DisplayName</a>
+                }
+            </div>
+        }
+    </div>
+}

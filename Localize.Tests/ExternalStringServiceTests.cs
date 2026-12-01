@@ -1,6 +1,5 @@
 using System.Text.Json;
 using Localize.Data;
-using Microsoft.EntityFrameworkCore;
 using Localize.Data.Entities;
 using Localize.Data.Sqlite;
 using Localize.External;

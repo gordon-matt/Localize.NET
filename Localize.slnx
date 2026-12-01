@@ -1,18 +1,24 @@
 <Solution>
-  <Folder Name="/Solution Items/">
-    <File Path="Directory.Build.props" />
-    <File Path="README.md" />
-  </Folder>
   <Folder Name="/Data/">
-    <Project Path="Localize.Data/Localize.Data.csproj" />
     <Project Path="Localize.Data.MySql/Localize.Data.MySql.csproj" />
     <Project Path="Localize.Data.Npgsql/Localize.Data.Npgsql.csproj" />
     <Project Path="Localize.Data.Sql/Localize.Data.Sql.csproj" />
     <Project Path="Localize.Data.Sqlite/Localize.Data.Sqlite.csproj" />
+    <Project Path="Localize.Data/Localize.Data.csproj" />
   </Folder>
+  <Folder Name="/_Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path=".gitignore" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="LICENSE.txt" />
+    <File Path="NuGet-Push.ps1" />
+    <File Path="README.md" />
+  </Folder>
+  <Project Path="Localize.Admin/Localize.Admin.csproj" />
   <Project Path="Localize.Core/Localize.Core.csproj" />
+  <Project Path="Localize.Demo/Localize.Demo.csproj" />
   <Project Path="Localize.Services/Localize.Services.csproj" />
   <Project Path="Localize.Components/Localize.Components.csproj" />
   <Project Path="Localize.Tests/Localize.Tests.csproj" />
-  <Project Path="Localize.Demo/Localize.Demo.csproj" />
 </Solution>

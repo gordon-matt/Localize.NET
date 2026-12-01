@@ -33,7 +33,7 @@ The invariant culture is stored as an empty culture code. A missing translation 
 
 ## Add it to a site
 
-The localizer and the admin are separate packages. A class library or another Razor class library references `Localize.Core` when it ships an `ILanguagePack` or a display-name attribute, and injects `IStringLocalizer` from `Microsoft.Extensions.Localization`. It does not reference `Localize.Components`. The host is the only project that takes the admin. The editor manages the host's strings and the strings from referenced libraries. A saved row overrides the library text.
+The localizer and the admin are separate packages. A class library or another Razor class library references `Localize.Core` when it ships an `ILanguagePack` or a display-name attribute, and injects `IStringLocalizer` from `Microsoft.Extensions.Localization`. It does not reference `Localize.Admin`. The host is the only project that takes the admin. The editor manages the host's strings and the strings from referenced libraries. A saved row overrides the library text.
 
 ```csharp
 builder.Services.AddLocalize(options =>
@@ -47,6 +47,8 @@ builder.Services.AddLocalizeSqlite(); // or AddLocalizeSqlServer / AddLocalizeNp
 `AddLocalize()` and `AddLocalize(isLibrary: false)` register the host catalog and replace `IStringLocalizer`. Call either one and the database method in either order. JSON, RESX, and language packs still resolve when no database is registered. `ILanguageService` and the editor need one. Migrations run on startup (`AutoMigrate`) and, for the global scope, `DefaultCulture` (en-US) is inserted as an enabled language. Library packs are picked up without the host naming each class. How they are found depends on whether the host uses Dependo. See [Finding library packs](#finding-library-packs).
 
 Inside a library, mark the invariant pack and call `AddLocalize(isLibrary: true)`. That call leaves a localizer the host already registered. The catalog localizer still reads this pack. Either localizer returns the invariant text from the indexer, so a host that never registers the catalog still sees English.
+
+A Razor library that has a NetForge shell references `Localize.Components` and calls `AddLocalizeLanguageSwitch()`, `UseLocalize()`, and `MapLocalizeCulture()`. That registers one language menu. A second library calling it again does not add a second icon. The menu lists the cultures enabled in the Localize database when that database is registered. With no database, or when the list cannot be read, it lists the cultures that the shipped C# language packs cover. The admin package is not required.
 
 ```csharp
 services.AddLocalize(isLibrary: true);
@@ -72,10 +74,10 @@ Prefix a library's keys with its name so they sit beside the host's keys in the 
 
 ## Admin
 
-Reference `Localize.Components` from the host only.
+Reference `Localize.Admin` from the host only.
 
 ```csharp
-builder.Services.AddLocalizeComponents();
+builder.Services.AddLocalizeAdmin();
 ```
 
 ```csharp
@@ -84,7 +86,7 @@ app.MapLocalize();   // culture cookie and JSON export
 
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode()
-    .AddAdditionalAssemblies(typeof(Localize.Components.Pages.Languages).Assembly);
+    .AddAdditionalAssemblies(typeof(Localize.Admin.Pages.Languages).Assembly);
 ```
 
 Point `ForgeRouter.AdditionalAssemblies` at the same assembly. Drop the link in with `AddLocalize()` on a menu group, or `IncludeRegistered()`, which files it under Settings.
@@ -236,4 +238,4 @@ Bound from the `Localize` section.
 
 ## Layout
 
-`Localize.Core` has no database and no UI. Packs and scopes reference that. `Localize.Services` is the catalog and the localizer. `Localize.Data` holds the mappings. `Localize.Data.Sql`, `.Npgsql`, `.MySql`, and `.Sqlite` hold the provider, the migrations, and the `AddLocalize*` method. Repositories are bound to `ILocalizeDbContextFactory` so they do not take over the host's `IDbContextFactory`. `Localize.Components` is the Razor class library. `Localize.Demo` is a small host that shows the switcher and the admin.
+`Localize.Core` has no database and no UI. Packs and scopes reference that. `Localize.Services` is the catalog and the localizer. `Localize.Data` holds the mappings. `Localize.Data.Sql`, `.Npgsql`, `.MySql`, and `.Sqlite` hold the provider, the migrations, and the `AddLocalize*` method. Repositories are bound to `ILocalizeDbContextFactory` so they do not take over the host's `IDbContextFactory`. `Localize.Components` is the language menu. `AddLocalizeLanguageSwitch()` puts one icon in the NetForge top bar, beside the theme toggle. It lists the enabled languages for the current scope when a database is registered, and the shipped C# language packs otherwise. A host that calls neither that method nor `AddLocalizeAdmin()` has no language icon. `Localize.Admin` is the Blazor admin. `AddLocalizeAdmin()` registers that same menu and the editor. `Localize.Demo` is a small host that shows the switcher and the admin.

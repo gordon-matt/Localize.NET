@@ -124,7 +124,7 @@ public static class ExternalJsonFiles
         }
         else
         {
-            root = new JsonObject();
+            root = [];
         }
 
         bool blank = string.IsNullOrWhiteSpace(value);
@@ -181,7 +181,7 @@ public static class ExternalJsonFiles
         }
         else
         {
-            root = new JsonObject();
+            root = [];
         }
 
         var keep = new HashSet<string>(StringComparer.Ordinal);
@@ -379,7 +379,7 @@ public static class ExternalJsonFiles
 
     private static bool TryLoad(string full, out JsonObject root, out string? error)
     {
-        root = new JsonObject();
+        root = [];
         error = null;
         try
         {
@@ -407,7 +407,7 @@ public static class ExternalJsonFiles
 
     private static string? Assign(JsonObject root, IReadOnlyList<string> segments, string value)
     {
-        JsonObject parent = root;
+        var parent = root;
         for (int index = 0; index < segments.Count - 1; index++)
         {
             string name = segments[index];
@@ -434,7 +434,7 @@ public static class ExternalJsonFiles
     private static void RemoveKey(JsonObject root, IReadOnlyList<string> segments)
     {
         var stack = new List<JsonObject> { root };
-        JsonObject current = root;
+        var current = root;
         for (int index = 0; index < segments.Count - 1; index++)
         {
             if (current[segments[index]] is not JsonObject child)
@@ -458,16 +458,13 @@ public static class ExternalJsonFiles
         }
     }
 
-    private static void Prune(JsonObject root, HashSet<string> keep)
-    {
-        PruneObject(root, [], keep);
-    }
+    private static void Prune(JsonObject root, HashSet<string> keep) => PruneObject(root, [], keep);
 
     private static void PruneObject(JsonObject obj, List<string> prefix, HashSet<string> keep)
     {
         foreach (string name in obj.Select(property => property.Key).ToArray())
         {
-            JsonNode? node = obj[name];
+            var node = obj[name];
             prefix.Add(name);
             if (node is JsonObject child)
             {
@@ -596,17 +593,11 @@ public static class ExternalJsonFiles
         }
     }
 
-    private static bool IsCultureToken(string token, string cultureCode)
-    {
-        if (cultureCode.Length == 0)
-        {
-            return token.Equals("default", StringComparison.OrdinalIgnoreCase)
+    private static bool IsCultureToken(string token, string cultureCode) => cultureCode.Length == 0
+            ? token.Equals("default", StringComparison.OrdinalIgnoreCase)
                 || token.Equals("invariant", StringComparison.OrdinalIgnoreCase)
-                || token.Equals("_invariant", StringComparison.OrdinalIgnoreCase);
-        }
-
-        return CultureCodes.Normalize(token) == cultureCode && CultureCodes.IsKnown(token);
-    }
+                || token.Equals("_invariant", StringComparison.OrdinalIgnoreCase)
+            : CultureCodes.Normalize(token) == cultureCode && CultureCodes.IsKnown(token);
 
     private static bool IsString(JsonNode? node) =>
         node is JsonValue value && value.GetValueKind() == JsonValueKind.String;

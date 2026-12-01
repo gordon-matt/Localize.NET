@@ -1,28 +1,30 @@
 using Heroicsoft.NetForge.Components;
+using Heroicsoft.NetForge.Components.Toasts;
 
 namespace Localize.Components;
 
-/// <summary>Registers the Blazor admin and its menu contributor.</summary>
+/// <summary>Registers the language switch on a NetForge shell.</summary>
 public static class ServiceCollectionExtensions
 {
     extension(IServiceCollection services)
     {
         /// <summary>
-        /// Registers the Blazor admin and its menu contributor. Pass the same options here or call
-        /// <c>AddLocalize</c> yourself first. Add a database with <c>AddLocalizeSqlite</c> or one of
-        /// its siblings, and add this assembly to <c>ForgeRouter.AdditionalAssemblies</c>.
+        /// Registers the language menu in the top bar. A second call is ignored.
+        /// A Razor library calls this from its own registration. The host does not also call
+        /// <c>AddLocalizeAdmin</c> unless it wants the admin.
+        /// Pair with <see cref="LocalizeCultureEndpointExtensions.MapLocalizeCulture"/> and
+        /// <see cref="LocalizeCultureApplicationBuilderExtensions.UseLocalize"/>.
         /// </summary>
-        /// <param name="configure">Adjusts the options passed to <c>AddLocalize</c>. <see langword="null"/> keeps the defaults.</param>
         /// <returns>The same service collection.</returns>
-        public IServiceCollection AddLocalizeComponents(Action<LocalizeOptions>? configure = null)
+        public IServiceCollection AddLocalizeLanguageSwitch()
         {
+            services.AddOptions<LocalizeOptions>();
             if (!services.Any(descriptor => descriptor.ServiceType == typeof(ToastService)))
             {
                 services.AddNetForgeComponents();
             }
 
-            services.AddLocalize(configure);
-            services.AddNetForgeMenuContributor<LocalizeMenuContributor>();
+            services.AddNetForgeToolbarItem<LanguageMenu>();
             return services;
         }
     }

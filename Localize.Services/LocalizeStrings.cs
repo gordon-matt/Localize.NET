@@ -2,7 +2,7 @@ namespace Localize;
 
 /// <summary>
 /// Catalog keys for the Localize admin. Each value is a key, not the English text.
-/// The invariant text lives in the language pack shipped with Localize.Components.
+/// The invariant text lives in the language pack shipped with Localize.Admin.
 /// </summary>
 public static class LocalizeStrings
 {

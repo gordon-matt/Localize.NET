@@ -4,18 +4,10 @@
 
 <PageTitle>@Localizer["Demo/Home.Title"]</PageTitle>
 
-<PageHeader Title="@Localizer["Demo/Home.Title"]" Icon="globe" Description="The request culture is used first, then each parent, then the invariant text. Within one culture, a higher priority wins.">
-    <Actions>
-        <a class="nf-icon-button nf-button-primary" href="@LocalizeRoutes.Languages" title="Manage languages" aria-label="Manage languages">
-            <Icon Name="globe" alt="Manage languages" />
-        </a>
-        <a class="nf-icon-button" href="/tinymce" title="TinyMCE" aria-label="TinyMCE">
-            <Icon Name="edit" alt="TinyMCE" />
-        </a>
-        <a class="nf-icon-button" href="/datatables" title="DataTables" aria-label="DataTables">
-            <Icon Name="grid" alt="DataTables" />
-        </a>
-    </Actions>
+<PageHeader
+    Title="@Localizer["Demo/Home.Title"]"
+    Icon="globe"
+    Description="The request culture is used first, then each parent, then the invariant text. Within one culture, a higher priority wins.">
 </PageHeader>
 
 <p>@Localizer["Demo/Home.Body"]</p>

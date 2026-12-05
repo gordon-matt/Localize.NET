@@ -44,8 +44,18 @@ public partial class LanguageMenu
         }
     }
 
-    private bool IsCurrent(string culture) =>
-        string.Equals(CultureInfo.CurrentUICulture.Name, culture, StringComparison.OrdinalIgnoreCase);
+    private bool IsCurrent(string culture)
+    {
+        string current = CultureInfo.CurrentUICulture.Name;
+        if (string.Equals(current, culture, StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        // en-US uses the "en" row when the list has no en-US entry of its own.
+        return current.StartsWith(culture + "-", StringComparison.OrdinalIgnoreCase)
+            && !items.Any(item => string.Equals(item.Code, current, StringComparison.OrdinalIgnoreCase));
+    }
 
     private string Href(string culture)
     {

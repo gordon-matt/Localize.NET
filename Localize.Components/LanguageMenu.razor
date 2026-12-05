@@ -3,6 +3,7 @@
     <div class="nf-menu" @onkeydown="OnKeyDown">
         <button type="button" class="nf-icon-button" title="@Label" aria-label="@Label"
                 aria-haspopup="menu" aria-expanded="@(open ? "true" : "false")" @onclick="Toggle">
+            <i class="bi bi-translate" aria-hidden="true"></i>
             <Icon Name="translate" Size="18" />
         </button>
         @if (open)

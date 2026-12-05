@@ -6,8 +6,9 @@ public static class LocalizeCultureApplicationBuilderExtensions
     private const string Marker = "Localize.UseLocalize";
 
     /// <summary>
-    /// Sets the request culture from the Localize cookie, then from the browser's Accept-Language
-    /// header, then from <see cref="LocalizeOptions.DefaultCulture"/>. A second call is ignored.
+    /// Sets the request culture from <see cref="LocalizeOptions.CultureCookieName"/>,
+    /// then from the browser's Accept-Language header, then from <see cref="LocalizeOptions.DefaultCulture"/>.
+    /// A second call is ignored.
     /// Call this instead of <c>UseRequestLocalization</c>.
     /// </summary>
     /// <param name="app">The application pipeline.</param>
@@ -41,7 +42,10 @@ public static class LocalizeCultureApplicationBuilderExtensions
             SupportedUICultures = cultures,
         };
         localization.RequestCultureProviders.Clear();
-        localization.RequestCultureProviders.Add(new LocalizeCookieCultureProvider());
+        localization.RequestCultureProviders.Add(new CookieRequestCultureProvider
+        {
+            CookieName = localize.CultureCookieName,
+        });
         localization.RequestCultureProviders.Add(new AcceptLanguageHeaderRequestCultureProvider());
 
         app.UseRequestLocalization(localization);

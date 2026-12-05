@@ -224,7 +224,7 @@ Bound from the `Localize` section.
 | Option | Default | |
 |---|---|---|
 | `DefaultCulture` | `en-US` | Used when the visitor has not chosen, and seeded as a language |
-| `CultureCookieName` | `CurrentCulture` | |
+| `CultureCookieName` | `.AspNetCore.Culture` | Value is `c=fr-FR\|uic=fr-FR`, the same cookie ASP.NET Core reads |
 | `UseParentCultureFallback` | true | `fr-FR` then `fr` then invariant |
 | `TrackMissingKeys` | false | Store a missing key the first time a page asks for it. That row then wins over a file added later |
 | `JsonDirectory` | empty | No JSON until this is set |

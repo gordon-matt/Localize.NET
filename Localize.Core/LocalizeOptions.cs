@@ -9,8 +9,11 @@ public sealed class LocalizeOptions
     /// <summary>Culture used when the visitor has not chosen one. Seeded as an enabled language.</summary>
     public string DefaultCulture { get; set; } = "en-US";
 
-    /// <summary>Cookie the culture switch writes.</summary>
-    public string CultureCookieName { get; set; } = "CurrentCulture";
+    /// <summary>
+    /// Cookie the culture switch writes. The default is <c>.AspNetCore.Culture</c>.
+    /// The value is the ASP.NET Core form <c>c=fr-FR|uic=fr-FR</c>.
+    /// </summary>
+    public string CultureCookieName { get; set; } = ".AspNetCore.Culture";
 
     /// <summary><c>fr-FR</c> falls back to <c>fr</c>, then to the invariant strings.</summary>
     public bool UseParentCultureFallback { get; set; } = true;

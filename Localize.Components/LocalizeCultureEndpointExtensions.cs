@@ -59,15 +59,18 @@ public static class LocalizeCultureEndpointExtensions
             }
         }
 
-        http.Response.Cookies.Append(options.Value.CultureCookieName, culture, new CookieOptions
-        {
-            Path = "/",
-            IsEssential = true,
-            HttpOnly = true,
-            SameSite = SameSiteMode.Lax,
-            Secure = http.Request.IsHttps,
-            MaxAge = TimeSpan.FromDays(365),
-        });
+        http.Response.Cookies.Append(
+            options.Value.CultureCookieName,
+            CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(culture)),
+            new CookieOptions
+            {
+                Path = "/",
+                IsEssential = true,
+                HttpOnly = true,
+                SameSite = SameSiteMode.Lax,
+                Secure = http.Request.IsHttps,
+                MaxAge = TimeSpan.FromDays(365),
+            });
 
         return Results.LocalRedirect(LocalReturn(returnUrl));
     }
